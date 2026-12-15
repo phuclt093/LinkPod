@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn sử dụng LinkPod</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="site-pages.css" />
+  <style>
+    :root {
+      --accent: #0891b2;
+      --accent-hover: #0e7490;
+      --accent-bright: #06b6d4;
+      --accent-soft: #ecfeff;
+      --accent-border: #67e8f9;
+      --cosmic: #059669;
+    }
+  </style>
+</head>
+<body>
+  <nav class="suite" aria-label="Bộ công cụ Pod">
+    <a href="https://offitpod.pages.dev">OffitPod</a>
+    <a href="https://snappod.pages.dev">SnapPod</a>
+    <a href="https://keypod.pages.dev">KeyPod</a>
+    <a href="https://pod-browser.pages.dev">Pod</a>
+    <a href="https://convertpod.pages.dev">ConvertPod</a>
+    <a class="on" href="index.html">LinkPod</a>
+  </nav>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <img src="icon.svg" alt="LinkPod" width="32" height="32" />
+      <span>LinkPod</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="huong-dan.html" style="color: var(--text);">Hướng dẫn</a>
+      <a href="download.html" class="btn-nav">Tải về</a>
+    </nav>
+  </header>
+
+  <main class="wrap narrow page-head">
+    <p class="kicker"><span class="kicker-dot"></span>Hướng dẫn sử dụng</p>
+    <h1>Làm chủ LinkPod trong 1 phút</h1>
+    <p class="sub">Cách tải video 4K/1080p, tách nhạc MP3, tải hàng loạt nhiều link, dùng cookie cho video riêng tư và cập nhật lõi tải 1 chạm.</p>
+
+    <nav class="toc" aria-label="Mục lục hướng dẫn">
+      <a href="#cai-dat">1. Cài đặt</a>
+      <a href="#tai-nhanh">2. Tải 1 hoặc nhiều link</a>
+      <a href="#chat-luong">3. Chất lượng, phụ đề &amp; playlist</a>
+      <a href="#cookie">4. Video cần đăng nhập</a>
+      <a href="#cap-nhat">5. Cập nhật lõi yt-dlp &amp; LinkPod</a>
+    </nav>
+
+    <section class="guide-card" id="cai-dat">
+      <h2>1. Cài đặt &amp; khởi chạy lần đầu</h2>
+      <ul class="guide-list">
+        <li><strong>Windows 10/11:</strong> chạy <code>LinkPod-Setup-1.0.0.exe</code> → <strong>Next</strong> → <strong>Install</strong>. Khi tải video lần đầu, LinkPod tự động tải lõi <code>yt-dlp.exe</code> chính chủ về thư mục dữ liệu cục bộ.</li>
+        <li><strong>Linux (Ubuntu / Mint / Debian):</strong> cài gói <code>linkpod_1.0.0_amd64.deb</code> bằng nhấp đúp hoặc <code>sudo apt install ./linkpod_1.0.0_amd64.deb</code>, sau đó mở <strong>LinkPod</strong> trong Menu Ứng dụng (mục Âm thanh &amp; Video).</li>
+      </ul>
+    </section>
+
+    <section class="guide-card" id="tai-nhanh">
+      <h2>2. Tải nhanh 1 hoặc hàng chục link cùng lúc</h2>
+      <ul class="guide-list">
+        <li>Sao chép đường dẫn video từ trình duyệt rồi bấm nút <strong>📋 Dán</strong> (hoặc nhấn <kbd>Ctrl+V</kbd>) vào ô nhập link.</li>
+        <li>Bạn có thể dán <strong>nhiều đường dẫn cùng lúc</strong> (mỗi dòng 1 link) — LinkPod tự tách lọc từng liên kết và xếp hàng tải song song.</li>
+        <li>Bấm <strong>🔍 Phân tích</strong> nếu muốn xem trước tên video, thời lượng và các độ phân giải có sẵn; hoặc bấm thẳng <strong>⬇ Tải ngay</strong> để bắt đầu tải luôn.</li>
+        <li>Sau khi tải xong, bấm chuột phải vào tác vụ (hoặc dùng các nút thao tác nhanh) để <strong>Mở video</strong>, <strong>Mở thư mục chứa file</strong> hoặc <strong>Tải lại</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="guide-card" id="chat-luong">
+      <h2>3. Chọn chất lượng, phụ đề &amp; danh sách phát</h2>
+      <ul class="guide-list">
+        <li><strong>Tốt nhất (MP4 tự động):</strong> chọn luồng hình ảnh và âm thanh nét nhất có thể rồi ghép chuẩn MP4.</li>
+        <li><strong>4K (2160p) / Full HD (1080p) / HD (720p) / SD (480p):</strong> giới hạn đúng độ phân giải mong muốn để tiết kiệm dung lượng.</li>
+        <li><strong>Chỉ âm thanh (MP3 320kbps / M4A):</strong> tách thẳng file nhạc chất lượng cao từ video hoặc MV.</li>
+        <li><strong>Kèm phụ đề:</strong> tự động tải thêm file phụ đề tiếng Việt / tiếng Anh (<code>.srt</code>) đặt ngay cạnh file video.</li>
+        <li><strong>Cả playlist:</strong> bật tùy chọn này khi bạn muốn tải toàn bộ video trong một danh sách phát YouTube.</li>
+      </ul>
+    </section>
+
+    <section class="guide-card" id="cookie">
+      <h2>4. Tải video giới hạn độ tuổi hoặc cần đăng nhập</h2>
+      <ul class="guide-list">
+        <li>Một số video trên Facebook, Instagram, YouTube thành viên hoặc trang học tập nội bộ yêu cầu bạn đang đăng nhập trình duyệt.</li>
+        <li>Chọn trình duyệt bạn đang đăng nhập (<strong>Firefox</strong>, <strong>Google Chrome</strong>, <strong>Edge</strong>…) ở mục <strong>Cookie trình duyệt</strong> trước khi bấm Tải. Cookie chỉ được đọc cục bộ trên máy bạn, không gửi đi bất kỳ đâu.</li>
+      </ul>
+    </section>
+
+    <section class="guide-card" id="cap-nhat">
+      <h2>5. Cập nhật lõi yt-dlp &amp; ứng dụng LinkPod</h2>
+      <p>Nếu một trang web bất ngờ báo lỗi tải do họ mới đổi thuật toán, hãy bấm <strong>⚡ Cập nhật yt-dlp</strong> ngay trên thanh tiêu đề để tải phiên bản lõi mới nhất chỉ trong vài giây. Ngoài ra, nút <strong>🔄 Cập nhật</strong> sẽ tự kiểm tra và nâng cấp phiên bản mới của LinkPod.</p>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="foot-inner">
+      <div>
+        <div class="foot-title">LinkPod</div>
+        <p>Công cụ tải video &amp; âm thanh siêu nhẹ, miễn phí, mã nguồn mở MIT.</p>
+      </div>
+      <div>
+        <div class="foot-title">Liên kết</div>
+        <a href="index.html">Trang chủ</a>
+        <a href="download.html">Tải bản cài đặt</a>
+      </div>
+      <div>
+        <div class="foot-title">Bộ công cụ Pod</div>
+        <a href="https://offitpod.pages.dev">OffitPod — Văn phòng</a>
+        <a href="https://snappod.pages.dev">SnapPod — Chụp màn hình</a>
+        <a href="https://keypod.pages.dev">KeyPod — Gõ tiếng Việt</a>
+        <a href="https://pod-browser.pages.dev">Pod — Trình duyệt siêu nhẹ</a>
+        <a href="https://convertpod.pages.dev">ConvertPod — Chuyển đổi file</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

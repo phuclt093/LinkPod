@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkPod — Tải video &amp; âm thanh siêu tốc từ 1.000+ trang web</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="site-pages.css" />
+  <style>
+    :root {
+      --accent: #0891b2;
+      --accent-hover: #0e7490;
+      --accent-bright: #06b6d4;
+      --accent-soft: #ecfeff;
+      --accent-border: #67e8f9;
+      --cosmic: #059669;
+      --cosmic-soft: #ecfdf5;
+    }
+    .lp-demo-input {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lp-demo-url {
+      flex: 1;
+      background: #0d1522;
+      border: 1px solid rgba(103, 232, 249, 0.25);
+      border-radius: 10px;
+      color: #e2f5fb;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lp-demo-btn {
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      border: none;
+      color: #04131c;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .lp-demo-btn:hover { filter: brightness(1.08); }
+    .lp-demo-btn:active { transform: scale(0.98); }
+    .lp-demo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lp-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border-radius: 999px;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .lp-chip.active {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: rgba(103, 232, 249, 0.6);
+      color: #e0f9ff;
+      font-weight: 600;
+    }
+    .lp-task-card {
+      background: rgba(11, 18, 30, 0.92);
+      border: 1px solid rgba(103, 232, 249, 0.18);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .lp-task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      color: #f1f5f9;
+    }
+    .lp-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .lp-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .lp-bar-fill {
+      height: 100%;
+      width: 68%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #10b981);
+      transition: width 0.35s ease;
+    }
+    .lp-task-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <nav class="suite" aria-label="Bộ công cụ Pod">
+    <a href="https://offitpod.pages.dev">OffitPod</a>
+    <a href="https://snappod.pages.dev">SnapPod</a>
+    <a href="https://keypod.pages.dev">KeyPod</a>
+    <a href="https://pod-browser.pages.dev">Pod</a>
+    <a href="https://convertpod.pages.dev">ConvertPod</a>
+    <a class="on" href="index.html">LinkPod</a>
+  </nav>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <img src="icon.svg" alt="LinkPod" width="32" height="32" />
+      <span>LinkPod</span>
+    </a>
+    <nav class="nav">
+      <a href="#tinh-nang" class="hide-sm">Tính năng</a>
+      <a href="#nen-tang" class="hide-sm">Nền tảng hỗ trợ</a>
+      <a href="huong-dan.html">Hướng dẫn</a>
+      <a href="download.html" class="btn-nav">Tải về</a>
+    </nav>
+  </header>
+
+  <div class="hero-band">
+    <section class="hero">
+      <div>
+        <p class="kicker"><span class="kicker-dot"></span>Miễn phí · Không quảng cáo · Tải 4K / MP3 siêu tốc</p>
+        <h1>Dán link là tải — gom video &amp; nhạc từ hơn 1.000 trang web</h1>
+        <p class="sub">LinkPod là ứng dụng desktop siêu gọn nhẹ cho Windows &amp; Linux. Dán một hoặc hàng chục liên kết YouTube, TikTok, Facebook, Instagram, X, Bilibili hay luồng video trực tiếp — tải song song tốc độ tối đa, không giới hạn, không bị chèn quảng cáo.</p>
+        <div class="row">
+          <a class="btn js-dl" href="download.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Tải LinkPod v1.0.0</span>
+          </a>
+          <a class="btn ghost" href="huong-dan.html">Xem hướng dẫn</a>
+        </div>
+        <div class="hero-meta">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            Hỗ trợ 4K / Full HD MP4 &amp; tách MP3 320kbps
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            Tự động cài &amp; cập nhật lõi yt-dlp 1 chạm
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            Chạy trực tiếp trên máy · Riêng tư tuyệt đối
+          </span>
+        </div>
+      </div>
+
+      <aside class="preview-stage" aria-label="Minh họa giao diện LinkPod">
+        <div class="pod-stage-brand">
+          <img src="icon.svg" alt="Biểu tượng LinkPod" width="38" height="38" />
+          <div>
+            <strong>LinkPod Downloader</strong>
+            <span>YouTube · TikTok · Facebook · Instagram · 1.000+ web</span>
+          </div>
+        </div>
+
+        <div class="lp-demo-chips" id="demoPresets">
+          <button type="button" class="lp-chip active" data-idx="0">YouTube 4K</button>
+          <button type="button" class="lp-chip" data-idx="1">TikTok không logo</button>
+          <button type="button" class="lp-chip" data-idx="2">Facebook Reel</button>
+          <button type="button" class="lp-chip" data-idx="3">Tách nhạc MP3</button>
+        </div>
+
+        <div class="lp-demo-input">
+          <div class="lp-demo-url" id="demoUrl">https://www.youtube.com/watch?v=dQw4w9WgXcQ</div>
+          <button type="button" class="lp-demo-btn" id="demoRunBtn">⬇ Tải ngay</button>
+        </div>
+
+        <div class="lp-task-card">
+          <div class="lp-task-top">
+            <strong id="demoTitle">YouTube — 4K Ultra HD (2160p · MP4)</strong>
+            <span class="lp-badge" id="demoStatus">68%</span>
+          </div>
+          <div class="lp-bar">
+            <div class="lp-bar-fill" id="demoBar" style="width: 68%;"></div>
+          </div>
+          <div class="lp-task-meta">
+            <span id="demoSpeed">⚡ 14.8 MB/s · 4 luồng mảnh song song</span>
+            <span id="demoEta">Còn 00:04</span>
+          </div>
+        </div>
+
+        <div class="preview-foot">
+          <span>Dán nhiều link 1 lúc · Mở thư mục nhanh</span>
+          <span class="preview-chip">v1.0.0</span>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <main class="wrap">
+    <section class="section" id="tinh-nang">
+      <div class="section-head">
+        <h2>Tải video chủ động, sạch sẽ và nhanh hơn hẳn các web tải trực tuyến</h2>
+        <p class="sub">Không còn cảnh bấm vào link quảng cáo bật tab rác, bị giảm chất lượng xuống 360p hay giới hạn dung lượng.</p>
+      </div>
+      <div class="grid">
+        <div class="card hoverable">
+          <div class="ico sky">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <h3>Tải đa luồng &amp; hàng loạt</h3>
+          <p>Dán nhiều đường dẫn cùng lúc (mỗi dòng 1 link). LinkPod tải song song nhiều mảnh video giúp đạt tối đa băng thông đường truyền mạng của bạn.</p>
+        </div>
+
+        <div class="card hoverable">
+          <div class="ico teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <polygon points="10 9 15 12 10 15 10 9" />
+            </svg>
+          </div>
+          <h3>Chuẩn 4K / 1080p MP4 &amp; MP3 320kbps</h3>
+          <p>Tự động ghép luồng hình ảnh chất lượng cao nhất với âm thanh gốc bằng <code>ffmpeg</code> ra file MP4 mượt mà, hoặc tách riêng nhạc MP3 / M4A chỉ với 1 lần chọn.</p>
+        </div>
+
+        <div class="card hoverable">
+          <div class="ico amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <h3>Kèm phụ đề, Playlist &amp; Cookie</h3>
+          <p>Tùy chọn tự tải kèm phụ đề tiếng Việt/Anh (<code>.srt</code>), tải trọn bộ danh sách phát hoặc dùng cookie từ Firefox/Chrome/Edge cho video cần đăng nhập.</p>
+        </div>
+
+        <div class="card hoverable">
+          <div class="ico indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          </div>
+          <h3>Cập nhật lõi yt-dlp chỉ 1 chạm</h3>
+          <p>Các trang web video thường xuyên đổi cơ chế tải. LinkPod tích hợp sẵn nút <strong>Cập nhật lõi yt-dlp</strong> ngay trên thanh công cụ để luôn tải mượt mà.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="nen-tang">
+      <div class="section-head">
+        <h2>Tương thích hơn 1.000 trang web phổ biến</h2>
+        <p class="sub">Tự động nhận diện nền tảng, tiêu đề, thời lượng và danh sách độ phân giải khả dụng trước khi tải.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Mạng xã hội &amp; Video ngắn</h3>
+          <p>YouTube, YouTube Shorts, YouTube Music, TikTok (không logo), Facebook Watch / Reels, Instagram Reels, X (Twitter), Threads, Reddit.</p>
+        </div>
+        <div class="card">
+          <h3>Học tập, phát trực tuyến &amp; Link gốc</h3>
+          <p>Bilibili, Vimeo, Dailymotion, Twitch VOD, SoundCloud, bài giảng nội bộ và các luồng phát trực tiếp chuẩn <code>.m3u8</code> (HLS), <code>.mp4</code>, <code>.webm</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="foot-inner">
+      <div>
+        <div class="foot-title">LinkPod</div>
+        <p>Công cụ tải video &amp; âm thanh siêu nhẹ, miễn phí, mã nguồn mở MIT.</p>
+      </div>
+      <div>
+        <div class="foot-title">Liên kết</div>
+        <a href="download.html">Tải bản cài đặt</a>
+        <a href="huong-dan.html">Hướng dẫn sử dụng</a>
+        <a href="https://github.com/phuclt093/LinkPod">Mã nguồn GitHub</a>
+      </div>
+      <div>
+        <div class="foot-title">Bộ công cụ Pod</div>
+        <a href="https://offitpod.pages.dev">OffitPod — Văn phòng</a>
+        <a href="https://snappod.pages.dev">SnapPod — Chụp màn hình</a>
+        <a href="https://keypod.pages.dev">KeyPod — Gõ tiếng Việt</a>
+        <a href="https://pod-browser.pages.dev">Pod — Trình duyệt siêu nhẹ</a>
+        <a href="https://convertpod.pages.dev">ConvertPod — Chuyển đổi file</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var presets = [
+        {
+          url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          title: 'YouTube — 4K Ultra HD (2160p · MP4)',
+          speed: '⚡ 14.8 MB/s · 4 luồng mảnh song song',
+          eta: 'Còn 00:04'
+        },
+        {
+          url: 'https://www.tiktok.com/@podtools/video/73928172615243',
+          title: 'TikTok — Full HD gốc (Không watermark)',
+          speed: '⚡ 9.6 MB/s · Video gốc MP4',
+          eta: 'Còn 00:01'
+        },
+        {
+          url: 'https://www.facebook.com/reel/109283746510293',
+          title: 'Facebook — HD 1080p (MP4 + AAC)',
+          speed: '⚡ 11.2 MB/s · Đang ghép luồng',
+          eta: 'Còn 00:02'
+        },
+        {
+          url: 'https://music.youtube.com/watch?v=jfKfPfyJRdk',
+          title: 'YouTube Music — Âm thanh chuẩn MP3 320kbps',
+          speed: '⚡ 6.4 MB/s · Tách âm thanh tự động',
+          eta: 'Còn 00:01'
+        }
+      ];
+      var cur = 0;
+      var timer = null;
+      var urlEl = document.getElementById('demoUrl');
+      var titleEl = document.getElementById('demoTitle');
+      var statusEl = document.getElementById('demoStatus');
+      var barEl = document.getElementById('demoBar');
+      var speedEl = document.getElementById('demoSpeed');
+      var etaEl = document.getElementById('demoEta');
+      var chips = document.querySelectorAll('#demoPresets .lp-chip');
+
+      function applyPreset(idx) {
+        cur = idx;
+        if (timer) { clearInterval(timer); timer = null; }
+        chips.forEach(function (c, i) { c.classList.toggle('active', i === idx); });
+        var p = presets[idx];
+        urlEl.textContent = p.url;
+        titleEl.textContent = p.title;
+        speedEl.textContent = p.speed;
+        etaEl.textContent = p.eta;
+        statusEl.textContent = '68%';
+        barEl.style.width = '68%';
+      }
+
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          applyPreset(Number(c.getAttribute('data-idx') || 0));
+        });
+      });
+
+      document.getElementById('demoRunBtn').addEventListener('click', function () {
+        if (timer) clearInterval(timer);
+        var pct = 8;
+        statusEl.textContent = pct + '%';
+        barEl.style.width = pct + '%';
+        etaEl.textContent = 'Đang tải…';
+        timer = setInterval(function () {
+          pct = Math.min(100, pct + 18);
+          barEl.style.width = pct + '%';
+          if (pct >= 100) {
+            clearInterval(timer);
+            timer = null;
+            statusEl.textContent = '✓ Hoàn tất';
+            etaEl.textContent = 'Đã lưu vào ~/Downloads/LinkPod';
+          } else {
+            statusEl.textContent = pct + '%';
+          }
+        }, 220);
+      });
+    })();
+  </script>
+</body>
+</html>

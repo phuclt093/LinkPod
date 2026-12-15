@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+build/
+build-win/
+dist/
+.wrangler/
+platform/windows/bin/
+platform/windows/obj/
+*.deb
+*.exe
+*.zip

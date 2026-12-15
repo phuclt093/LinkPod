@@ -1,0 +1,167 @@
+/* LinkPod — Giao diện Obsidian Cyan-Emerald đồng bộ hệ sinh thái Pod (GTK3) */
+
+window.lp-window {
+  background-color: #0f141e;
+  color: #e6edf7;
+  font-family: "Noto Sans", "Ubuntu", "Cantarell", "Inter", sans-serif;
+}
+
+window.lp-window button,
+window.lp-window entry,
+window.lp-window textview {
+  outline: none;
+}
+
+headerbar.lp-header {
+  background-color: #131a27;
+  background-image: none;
+  border-bottom: 1px solid #222d42;
+  color: #f1f5f9;
+  min-height: 44px;
+  padding: 4px 10px;
+}
+
+.lp-brand-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: #f8fafc;
+}
+
+.lp-brand-sub {
+  font-size: 11px;
+  color: #34d399;
+  font-weight: 600;
+}
+
+.lp-card {
+  background-color: #161f2e;
+  border: 1px solid #243047;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.lp-section-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #f1f5f9;
+}
+
+.lp-muted {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.lp-input-wrap {
+  background-color: #0d131d;
+  border: 1px solid #2a3954;
+  border-radius: 9px;
+  padding: 4px 6px;
+}
+
+.lp-input-wrap textview,
+.lp-input-wrap textview text {
+  background-color: #0d131d;
+  color: #f1f5f9;
+  font-size: 13px;
+}
+
+button.lp-btn-primary {
+  background-image: linear-gradient(135deg, #06b6d4, #10b981);
+  color: #04131a;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  box-shadow: none;
+}
+
+button.lp-btn-primary label {
+  color: #04131a;
+}
+
+button.lp-btn-primary:hover {
+  background-image: linear-gradient(135deg, #22d3ee, #34d399);
+}
+
+button.lp-btn-secondary {
+  background-color: #1e293b;
+  background-image: none;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 7px 12px;
+  box-shadow: none;
+}
+
+button.lp-btn-secondary:hover {
+  background-color: #273549;
+}
+
+.lp-preview-box {
+  background-color: #101827;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.lp-badge {
+  background-color: rgba(6, 182, 212, 0.18);
+  color: #38bdf8;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lp-badge-ok {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.lp-badge-err {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.lp-row {
+  background-color: #121a27;
+  border: 1px solid #222e42;
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.lp-row:hover {
+  background-color: #1a2436;
+  border-color: #324461;
+}
+
+.lp-row-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.lp-row-meta {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+progressbar trough {
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: #1e293b;
+}
+
+progressbar progress {
+  min-height: 6px;
+  border-radius: 999px;
+  background-image: linear-gradient(90deg, #06b6d4, #10b981);
+}
+
+.lp-status-bar {
+  background-color: #121926;
+  border-top: 1px solid #222d42;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tải LinkPod — Windows &amp; Linux</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="site-pages.css" />
+  <style>
+    :root {
+      --accent: #0891b2;
+      --accent-hover: #0e7490;
+      --accent-bright: #06b6d4;
+      --accent-soft: #ecfeff;
+      --accent-border: #67e8f9;
+      --cosmic: #059669;
+    }
+  </style>
+</head>
+<body>
+  <nav class="suite" aria-label="Bộ công cụ Pod">
+    <a href="https://offitpod.pages.dev">OffitPod</a>
+    <a href="https://snappod.pages.dev">SnapPod</a>
+    <a href="https://keypod.pages.dev">KeyPod</a>
+    <a href="https://pod-browser.pages.dev">Pod</a>
+    <a href="https://convertpod.pages.dev">ConvertPod</a>
+    <a class="on" href="index.html">LinkPod</a>
+  </nav>
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <img src="icon.svg" alt="LinkPod" width="32" height="32" />
+      <span>LinkPod</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="huong-dan.html">Hướng dẫn</a>
+      <a href="download.html" class="btn-nav">Tải về</a>
+    </nav>
+  </header>
+
+  <main class="wrap narrow page-head">
+    <p class="kicker"><span class="kicker-dot"></span>Tải bản cài đặt · v1.0.0</p>
+    <h1>Chọn hệ điều hành bạn đang dùng</h1>
+    <p class="sub">Ứng dụng tải video &amp; âm thanh siêu gọn nhẹ, miễn phí theo giấy phép MIT. Hỗ trợ Windows 10/11 (<strong>.exe</strong> / Portable <strong>.zip</strong>) và Linux Ubuntu, Mint, Debian (<strong>.deb</strong>).</p>
+
+    <div class="os-pick">
+      <a class="os-card" id="dl-windows" href="https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Setup-1.0.0.exe">
+        <span class="os-badge">Khuyên dùng cho máy bạn</span>
+        <div class="os-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 5.5 10.8 4.4v7.1H3V5.5Zm0 13 7.8 1.1v-7.1H3v6Zm8.9 1.3L21 21v-8.5h-9.1v7.3Zm0-15.6v7.3H21V3l-9.1 1.2Z" />
+          </svg>
+        </div>
+        <h3>Windows (.exe)</h3>
+        <p>Bộ cài <code>LinkPod-Setup-1.0.0.exe</code> cho Windows 10 / 11 (64-bit). Không cần quyền Admin, mở lần đầu tự tải lõi <code>yt-dlp</code> chính chủ.</p>
+        <span class="btn">Tải bản Windows</span>
+      </a>
+
+      <a class="os-card" id="dl-linux" href="https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/linkpod_1.0.0_amd64.deb">
+        <span class="os-badge">Khuyên dùng cho máy bạn</span>
+        <div class="os-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2.5" />
+            <path d="M7 10l2.5 2L7 14" />
+            <line x1="12" y1="14" x2="16" y2="14" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="18" x2="12" y2="21" />
+          </svg>
+        </div>
+        <h3>Linux (.deb)</h3>
+        <p>Gói cài <code>linkpod_1.0.0_amd64.deb</code> cho Ubuntu, Linux Mint, Debian (64-bit). Tích hợp sẵn GTK3 và tự cấu hình <code>ffmpeg</code>.</p>
+        <span class="btn">Tải bản Linux</span>
+      </a>
+    </div>
+
+    <div class="hint-box" id="osHint"></div>
+
+    <section class="section" style="margin-top: 36px;">
+      <div class="guide-card">
+        <h2>Cài nhanh sau khi tải</h2>
+        <p><strong>Windows:</strong> mở trực tiếp file <code>LinkPod-Setup-1.0.0.exe</code> → bấm <strong>Next</strong> → <strong>Install</strong> → <strong>Finish</strong>. Nếu muốn dùng không cần cài đặt, tải bản <a href="https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Portable-1.0.0-win64.zip">Portable .zip</a> giải nén chạy ngay.</p>
+        <p><strong>Linux (.deb):</strong> nhấp đúp file <code>linkpod_1.0.0_amd64.deb</code> → bấm <strong>Install Package (Cài đặt)</strong>, hoặc chạy một lệnh trong Terminal:</p>
+        <pre>sudo apt install ./linkpod_1.0.0_amd64.deb
+linkpod</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="foot-inner">
+      <div>
+        <div class="foot-title">LinkPod</div>
+        <p>Công cụ tải video &amp; âm thanh siêu nhẹ, miễn phí, mã nguồn mở MIT.</p>
+      </div>
+      <div>
+        <div class="foot-title">Liên kết</div>
+        <a href="index.html">Trang chủ</a>
+        <a href="huong-dan.html">Hướng dẫn sử dụng</a>
+      </div>
+      <div>
+        <div class="foot-title">Bộ công cụ Pod</div>
+        <a href="https://offitpod.pages.dev">OffitPod — Văn phòng</a>
+        <a href="https://snappod.pages.dev">SnapPod — Chụp màn hình</a>
+        <a href="https://keypod.pages.dev">KeyPod — Gõ tiếng Việt</a>
+        <a href="https://pod-browser.pages.dev">Pod — Trình duyệt siêu nhẹ</a>
+        <a href="https://convertpod.pages.dev">ConvertPod — Chuyển đổi file</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var hint = document.getElementById('osHint');
+      if (/Windows/i.test(ua)) {
+        hint.textContent = 'Phát hiện bạn đang dùng Windows — hãy chọn bản cài .exe được đánh dấu ở trên.';
+        document.getElementById('dl-windows').classList.add('os-preferred');
+      } else if (/Linux/i.test(ua) && !/Android/i.test(ua)) {
+        hint.textContent = 'Phát hiện bạn đang dùng Linux — hãy chọn gói .deb được đánh dấu ở trên.';
+        document.getElementById('dl-linux').classList.add('os-preferred');
+      }
+    })();
+  </script>
+</body>
+</html>

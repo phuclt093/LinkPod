@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "tag_name": "v1.0.0",
+  "html_url": "https://github.com/phuclt093/LinkPod/releases/tag/v1.0.0",
+  "notes": "Phiên bản đầu tiên LinkPod v1.0.0: tải video 4K/1080p MP4 và tách nhạc MP3/M4A từ 1.000+ trang web (YouTube, TikTok, Facebook, Instagram, X, Bilibili, HLS), hỗ trợ dán nhiều link hàng loạt, phụ đề, playlist, cookie trình duyệt, tự cập nhật yt-dlp và tự cập nhật ứng dụng 1 chạm.",
+  "published_at": "2026-12-15T16:40:00Z",
+  "assets": [
+    {
+      "name": "LinkPod-Setup-1.0.0.exe",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Setup-1.0.0.exe"
+    },
+    {
+      "name": "LinkPod-Portable-1.0.0-win64.zip",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Portable-1.0.0-win64.zip"
+    },
+    {
+      "name": "linkpod_1.0.0_amd64.deb",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/linkpod_1.0.0_amd64.deb"
+    }
+  ]
+}

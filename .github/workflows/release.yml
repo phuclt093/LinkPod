@@ -1,0 +1,73 @@
+name: Build & Release LinkPod Installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài công cụ kiểm định desktop file
+        run: sudo apt-get update && sudo apt-get install -y desktop-file-utils
+      - name: Kiểm thử lõi LinkPod (Linux)
+        run: make test
+      - name: Đóng gói .deb (Ubuntu / Mint / Debian)
+        env:
+          LINKPOD_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          VER="${LINKPOD_VERSION#v}"
+          if [ -n "$VER" ]; then
+            LINKPOD_VERSION="$VER" bash packaging/linux/build-deb.sh
+          else
+            bash packaging/linux/build-deb.sh
+          fi
+          dpkg-deb --info dist/linkpod_*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linkpod-linux-deb
+          path: dist/linkpod_*.deb
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Biên dịch & Đóng gói Windows (.exe & Portable .zip)
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}"
+          if ($ver.StartsWith("v")) {
+            .\scripts\build-windows.ps1 -Version $ver.Substring(1)
+          } else {
+            .\scripts\build-windows.ps1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linkpod-windows-installer
+          path: |
+            dist/LinkPod-Setup-*.exe
+            dist/LinkPod-Portable-*.zip
+
+  release:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Xuất bản GitHub Release (Windows & Linux)
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
+          body: |
+            ## Bộ cài LinkPod — Tải video siêu tốc từ mọi trang web (Miễn phí · MIT)
+            - **Windows 10/11 (64-bit):** Tải `LinkPod-Setup-*.exe`, nhấp đúp → Next → Install (hoặc bản `LinkPod-Portable-*-win64.zip`).
+            - **Ubuntu / Linux Mint / Debian:** Tải `linkpod_*_amd64.deb`, nhấp đúp → bấm **Install**.
