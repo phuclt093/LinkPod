@@ -150,6 +150,7 @@ namespace LinkPodApp
         private Panel _listPanel;
         private Label _lblStatus;
         private Label _lblEngine;
+        private LinkPodBridgeServer _bridge;
 
         private static HttpClient CreateHttp()
         {
@@ -183,11 +184,29 @@ namespace LinkPodApp
             RebuildList();
             RefreshEngineLabel();
 
+            _bridge = new LinkPodBridgeServer(
+                onPing: () => new Dictionary<string, object>
+                {
+                    { "ok", true },
+                    { "app", "LinkPod" },
+                    { "mode", "local" },
+                    { "version", AppVersion },
+                    { "has_ytdlp", !string.IsNullOrEmpty(FindYtdlp()) },
+                    { "has_ffmpeg", HasFfmpeg() }
+                },
+                onProbe: ProbeForBridgeAsync,
+                onEnqueue: EnqueueFromBridge,
+                onListTasks: ListTasksForBridge,
+                onOpenFolder: OpenFolderFromBridge,
+                onCancel: CancelFromBridge);
+            _bridge.Start();
+
             var initUrls = (initialArgs ?? new string[0]).Where(a => a.StartsWith("http", StringComparison.OrdinalIgnoreCase)).ToList();
             if (initUrls.Count > 0) _txtUrls.Text = string.Join(Environment.NewLine, initUrls);
 
             FormClosing += (s, e) =>
             {
+                try { _bridge?.Stop(); } catch { }
                 foreach (var p in _procs.Values.ToList())
                 {
                     try { if (!p.HasExited) p.Kill(); } catch { }
@@ -554,7 +573,7 @@ namespace LinkPodApp
             SetStatus($"Đã thêm {urls.Count} liên kết vào hàng đợi tải xuống.");
         }
 
-        private void EnqueueDownload(string url, string quality, bool subs, bool playlist, string cookies)
+        private DownloadEntry EnqueueDownload(string url, string quality, bool subs, bool playlist, string cookies)
         {
             var entry = new DownloadEntry
             {
@@ -568,6 +587,133 @@ namespace LinkPodApp
             _tasks.Insert(0, entry);
             RebuildList();
             Task.Run(() => RunDownloadAsync(entry, subs, playlist, cookies));
+            return entry;
+        }
+
+        private async Task<Dictionary<string, object>> ProbeForBridgeAsync(string url, string cookies)
+        {
+            try
+            {
+                string ytdlp = await EnsureYtdlpAsync();
+                if (string.IsNullOrEmpty(ytdlp))
+                    return new Dictionary<string, object> { { "ok", false }, { "error", "Không tải được yt-dlp.exe" } };
+                string cookieArg = (!string.IsNullOrEmpty(cookies) && cookies != "none") ? $"--cookies-from-browser {cookies} " : "";
+                var psi = new ProcessStartInfo
+                {
+                    FileName = ytdlp,
+                    Arguments = $"--dump-single-json --no-playlist --no-warnings --skip-download {cookieArg}\"{url}\"",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    StandardOutputEncoding = Encoding.UTF8
+                };
+                using (var p = Process.Start(psi))
+                {
+                    string stdout = p.StandardOutput.ReadToEnd();
+                    string stderr = p.StandardError.ReadToEnd();
+                    p.WaitForExit(25000);
+                    if (p.ExitCode == 0 && !string.IsNullOrWhiteSpace(stdout))
+                    {
+                        var ser = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 };
+                        var d = ser.DeserializeObject(stdout) as Dictionary<string, object>;
+                        string title = d != null && d.ContainsKey("title") ? Convert.ToString(d["title"]) : url;
+                        string up = d != null && d.ContainsKey("uploader") ? Convert.ToString(d["uploader"]) : "";
+                        var heights = new HashSet<int>();
+                        if (d != null && d.ContainsKey("formats") && d["formats"] is object[] fmts)
+                        {
+                            foreach (var fObj in fmts)
+                            {
+                                if (fObj is Dictionary<string, object> f && f.ContainsKey("height") && f["height"] != null)
+                                {
+                                    int h;
+                                    if (int.TryParse(Convert.ToString(f["height"]), out h) && h >= 240) heights.Add(h);
+                                }
+                            }
+                        }
+                        string durText = "";
+                        if (d != null && d.ContainsKey("duration") && d["duration"] != null)
+                        {
+                            double sec;
+                            if (double.TryParse(Convert.ToString(d["duration"]), NumberStyles.Any, CultureInfo.InvariantCulture, out sec) && sec > 0)
+                            {
+                                var ts = TimeSpan.FromSeconds((int)sec);
+                                durText = ts.Hours > 0 ? $"{ts.Hours}:{ts.Minutes:D2}:{ts.Seconds:D2}" : $"{ts.Minutes}:{ts.Seconds:D2}";
+                            }
+                        }
+                        return new Dictionary<string, object>
+                        {
+                            { "ok", true },
+                            { "title", title },
+                            { "uploader", up },
+                            { "duration", durText },
+                            { "platform", DetectPlatform(url) },
+                            { "heights", heights.OrderByDescending(x => x).Take(6).ToArray() }
+                        };
+                    }
+                    return new Dictionary<string, object> { { "ok", false }, { "error", string.IsNullOrWhiteSpace(stderr) ? "Không phân tích được liên kết." : stderr.Trim() } };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new Dictionary<string, object> { { "ok", false }, { "error", ex.Message } };
+            }
+        }
+
+        private Dictionary<string, object> EnqueueFromBridge(string url, string quality, bool subs, bool playlist, string cookies)
+        {
+            var res = new Dictionary<string, object>();
+            if (IsHandleCreated)
+            {
+                Invoke((Action)(() =>
+                {
+                    var e = EnqueueDownload(url, quality, subs, playlist, cookies);
+                    SetStatus("Đã nhận link từ Web/Extension: " + e.platform);
+                    res["task_id"] = e.id;
+                    res["platform"] = e.platform;
+                }));
+            }
+            return res;
+        }
+
+        private List<Dictionary<string, object>> ListTasksForBridge()
+        {
+            var list = new List<Dictionary<string, object>>();
+            foreach (var t in _tasks.Take(30).ToList())
+            {
+                list.Add(new Dictionary<string, object>
+                {
+                    { "task_id", t.id },
+                    { "url", t.url },
+                    { "title", t.title },
+                    { "platform", t.platform },
+                    { "quality", t.quality },
+                    { "status", t.status },
+                    { "progress", Math.Round(t.progress, 4) },
+                    { "speed", t.speed },
+                    { "eta", t.eta },
+                    { "size_text", t.size_text },
+                    { "filepath", t.filepath },
+                    { "error", t.error }
+                });
+            }
+            return list;
+        }
+
+        private bool OpenFolderFromBridge(string taskId)
+        {
+            var t = _tasks.FirstOrDefault(x => x.id == taskId && !string.IsNullOrWhiteSpace(x.filepath));
+            if (t == null) return false;
+            if (IsHandleCreated) BeginInvoke((Action)(() => RevealFile(t.filepath)));
+            return true;
+        }
+
+        private bool CancelFromBridge(string taskId)
+        {
+            var t = _tasks.FirstOrDefault(x => x.id == taskId);
+            if (t == null) return false;
+            if (IsHandleCreated) BeginInvoke((Action)(() => CancelTask(t)));
+            return true;
         }
 
         private async Task RunDownloadAsync(DownloadEntry entry, bool subs, bool playlist, string cookies)

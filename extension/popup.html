@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>LinkPod Extension</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <div class="brand">
+      <img src="icons/icon-48.png" alt="LinkPod" width="24" height="24" />
+      <div>
+        <strong>LinkPod</strong>
+        <span class="ver">Hybrid v1.1</span>
+      </div>
+    </div>
+    <span class="pill" id="connPill">Đang kiểm tra…</span>
+  </header>
+
+  <section class="controls">
+    <select id="qualitySel" aria-label="Chất lượng">
+      <option value="best_mp4">Tốt nhất (MP4)</option>
+      <option value="2160">4K Ultra HD (2160p)</option>
+      <option value="1080">Full HD (1080p)</option>
+      <option value="720">HD (720p)</option>
+      <option value="480">SD (480p)</option>
+      <option value="mp3">Chỉ âm thanh (MP3)</option>
+      <option value="m4a">Âm thanh gốc (M4A)</option>
+    </select>
+    <label class="chk">
+      <input type="checkbox" id="subsChk" />
+      <span>Phụ đề</span>
+    </label>
+  </section>
+
+  <section class="card" id="currentPageCard">
+    <div class="card-head">
+      <span class="tag">TRANG HIỆN TẠI</span>
+      <span class="platform" id="pageHost">Web</span>
+    </div>
+    <div class="title" id="pageTitle">Đang tải thông tin tab…</div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnDownloadPage">⬇ Tải video trang này</button>
+      <button type="button" class="btn ghost" id="btnOpenWeb" title="Mở giao diện Web LinkPod kèm link này">🌐 Web</button>
+    </div>
+  </section>
+
+  <section class="list-wrap">
+    <div class="list-head">
+      <span>Luồng media bắt được trong tab</span>
+      <span class="count" id="mediaCount">0</span>
+    </div>
+    <div id="mediaList" class="media-list">
+      <div class="empty">Chưa thấy luồng .mp4 / .m3u8 riêng lẻ. Bấm phát video trên trang hoặc dùng nút "Tải video trang này" ở trên.</div>
+    </div>
+  </section>
+
+  <details class="settings">
+    <summary>⚙ Kết nối Hybrid (LinkPod App / VPS Server)</summary>
+    <div class="settings-body">
+      <label class="chk row-chk">
+        <input type="checkbox" id="overlayChk" checked />
+        <span>Hiện nút <strong>⬇ Tải LinkPod</strong> khi rê chuột vào video</span>
+      </label>
+      <label class="field">
+        <span>URL Server VPS (tùy chọn, dùng khi không mở app desktop)</span>
+        <input type="url" id="serverUrlInp" placeholder="https://linkpod-api.domain.com" />
+      </label>
+      <label class="field">
+        <span>API Key (nếu VPS có đặt mật khẩu)</span>
+        <input type="password" id="apiKeyInp" placeholder="Để trống nếu không dùng" />
+      </label>
+      <div class="actions">
+        <button type="button" class="btn primary sm" id="btnSaveCfg">Lưu &amp; kiểm tra</button>
+        <a class="btn ghost sm" href="https://linkpod.pages.dev/download.html" target="_blank" rel="noreferrer">Tải App Desktop</a>
+      </div>
+    </div>
+  </details>
+
+  <footer class="status" id="statusBar">Sẵn sàng.</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

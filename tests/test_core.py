@@ -163,5 +163,104 @@ class TestLinkPodConfigAndUpdater(unittest.TestCase):
             self.assertEqual(res["asset"]["name"], "linkpod_1.1.0_amd64.deb")
 
 
+class TestLinkPodHybridBridgeAndServer(unittest.TestCase):
+    def test_bridge_origin_policy_and_endpoints(self):
+        import json
+        import urllib.error
+        import urllib.request
+        from linkpod.bridge import LinkPodBridgeServer, is_allowed_origin
+
+        self.assertTrue(is_allowed_origin("https://linkpod.pages.dev"))
+        self.assertTrue(is_allowed_origin("https://7d19706c.linkpod.pages.dev"))
+        self.assertTrue(is_allowed_origin("chrome-extension://abcdefghijklmnop"))
+        self.assertTrue(is_allowed_origin("moz-extension://1234-5678"))
+        self.assertTrue(is_allowed_origin("http://localhost:8080"))
+        self.assertFalse(is_allowed_origin("https://evil.example.com"))
+
+        enqueued = []
+        bridge = LinkPodBridgeServer(
+            on_enqueue=lambda u, q, s, p, c: (enqueued.append((u, q)), {"task_id": "t001", "platform": "YouTube"})[1],
+            on_list_tasks=lambda: [{"task_id": "t001", "status": "downloading", "progress": 0.5}],
+            on_open_folder=lambda tid: tid == "t001",
+            on_cancel=lambda tid: tid == "t001",
+            port=0,
+        )
+        self.assertTrue(bridge.start())
+        try:
+            base = f"http://127.0.0.1:{bridge.bound_port}"
+
+            # 1. Ping với origin hợp lệ → 200 + PNA header
+            req = urllib.request.Request(f"{base}/api/ping", headers={"Origin": "https://linkpod.pages.dev"})
+            with urllib.request.urlopen(req, timeout=3) as r:
+                self.assertEqual(r.status, 200)
+                self.assertEqual(r.headers.get("Access-Control-Allow-Private-Network"), "true")
+                body = json.loads(r.read().decode("utf-8"))
+                self.assertTrue(body["ok"])
+                self.assertEqual(body["mode"], "local")
+
+            # 2. Origin lạ phải bị chặn 403
+            bad_req = urllib.request.Request(f"{base}/api/ping", headers={"Origin": "https://evil.example.com"})
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(bad_req, timeout=3)
+            self.assertEqual(ctx.exception.code, 403)
+
+            # 3. POST /api/download
+            dl_req = urllib.request.Request(
+                f"{base}/api/download",
+                data=json.dumps({"url": "https://youtu.be/demo", "quality": "1080"}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Origin": "https://linkpod.pages.dev"},
+                method="POST",
+            )
+            with urllib.request.urlopen(dl_req, timeout=3) as r:
+                d = json.loads(r.read().decode("utf-8"))
+                self.assertTrue(d["ok"])
+                self.assertEqual(d["task_id"], "t001")
+            self.assertEqual(enqueued, [("https://youtu.be/demo", "1080")])
+
+            # 4. GET /api/tasks
+            with urllib.request.urlopen(f"{base}/api/tasks", timeout=3) as r:
+                t = json.loads(r.read().decode("utf-8"))
+                self.assertEqual(len(t["tasks"]), 1)
+                self.assertEqual(t["tasks"][0]["task_id"], "t001")
+        finally:
+            bridge.stop()
+
+    def test_remote_server_ping_and_cleanup(self):
+        import json
+        import threading
+        import time
+        import urllib.request
+        from server.linkpod_server import LinkPodRemoteEngine, ServerTask, create_server
+
+        with tempfile.TemporaryDirectory() as td:
+            eng = LinkPodRemoteEngine(work_dir=Path(td), max_concurrent=1)
+            old_dir = Path(td) / "expired1"
+            old_dir.mkdir()
+            (old_dir / "a.mp4").write_bytes(b"123")
+            eng._tasks["expired1"] = ServerTask(
+                task_id="expired1",
+                url="https://example.com/a.mp4",
+                status="done",
+                filepath=str(old_dir / "a.mp4"),
+                finished_at=time.time() - 5000,
+            )
+            eng._order.append("expired1")
+            self.assertEqual(eng.cleanup_expired(ttl_sec=60), 1)
+            self.assertFalse(old_dir.exists())
+
+            srv = create_server(host="127.0.0.1", port=0, engine=eng)
+            port = srv.server_address[1]
+            th = threading.Thread(target=srv.serve_forever, daemon=True)
+            th.start()
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=3) as r:
+                    d = json.loads(r.read().decode("utf-8"))
+                    self.assertTrue(d["ok"])
+                    self.assertEqual(d["mode"], "server")
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

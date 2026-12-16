@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hướng dẫn sử dụng LinkPod</title>
+  <title>Hướng dẫn sử dụng LinkPod Hybrid</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="site-pages.css" />
   <style>
@@ -41,58 +41,61 @@
   </header>
 
   <main class="wrap narrow page-head">
-    <p class="kicker"><span class="kicker-dot"></span>Hướng dẫn sử dụng</p>
+    <p class="kicker"><span class="kicker-dot"></span>Hướng dẫn sử dụng · Hybrid v1.1.0</p>
     <h1>Làm chủ LinkPod trong 1 phút</h1>
-    <p class="sub">Cách tải video 4K/1080p, tách nhạc MP3, tải hàng loạt nhiều link, dùng cookie cho video riêng tư và cập nhật lõi tải 1 chạm.</p>
+    <p class="sub">Dùng linh hoạt cả 3 chế độ: <strong>Browser Extension</strong>, <strong>Web Studio</strong> nối App cục bộ, và <strong>Docker VPS</strong> riêng.</p>
 
     <nav class="toc" aria-label="Mục lục hướng dẫn">
-      <a href="#cai-dat">1. Cài đặt</a>
-      <a href="#tai-nhanh">2. Tải 1 hoặc nhiều link</a>
-      <a href="#chat-luong">3. Chất lượng, phụ đề &amp; playlist</a>
-      <a href="#cookie">4. Video cần đăng nhập</a>
-      <a href="#cap-nhat">5. Cập nhật lõi yt-dlp &amp; LinkPod</a>
+      <a href="#extension">1. Dùng Browser Extension</a>
+      <a href="#web">2. Tải trực tiếp trên Web</a>
+      <a href="#vps">3. Tự host Docker VPS</a>
+      <a href="#chat-luong">4. Chất lượng, phụ đề &amp; cookie</a>
+      <a href="#cap-nhat">5. Cập nhật yt-dlp &amp; LinkPod</a>
     </nav>
 
-    <section class="guide-card" id="cai-dat">
-      <h2>1. Cài đặt &amp; khởi chạy lần đầu</h2>
+    <section class="guide-card" id="extension">
+      <h2>1. Bắt &amp; tải video 1 chạm bằng Browser Extension</h2>
       <ul class="guide-list">
-        <li><strong>Windows 10/11:</strong> chạy <code>LinkPod-Setup-1.0.0.exe</code> → <strong>Next</strong> → <strong>Install</strong>. Khi tải video lần đầu, LinkPod tự động tải lõi <code>yt-dlp.exe</code> chính chủ về thư mục dữ liệu cục bộ.</li>
-        <li><strong>Linux (Ubuntu / Mint / Debian):</strong> cài gói <code>linkpod_1.0.0_amd64.deb</code> bằng nhấp đúp hoặc <code>sudo apt install ./linkpod_1.0.0_amd64.deb</code>, sau đó mở <strong>LinkPod</strong> trong Menu Ứng dụng (mục Âm thanh &amp; Video).</li>
+        <li>Tải file <code>LinkPod-Extension-1.1.0.zip</code> tại trang <a href="download.html">Tải về</a>, giải nén và nạp vào Chrome / Edge / Brave / Cốc Cốc (<code>chrome://extensions</code> → <em>Load unpacked</em>) hoặc Firefox (<code>about:debugging</code>).</li>
+        <li>Khi mở YouTube, TikTok, Facebook, Instagram, X, Bilibili hay bất kỳ trang phim/bài giảng nào: rê chuột vào video sẽ hiện nút <strong>⬇ Tải LinkPod</strong> ở góc trên-phải.</li>
+        <li>Bấm biểu tượng <strong>LinkPod</strong> trên thanh công cụ trình duyệt để xem mọi luồng <code>.mp4</code> / <code>.m3u8</code> / <code>.mp3</code> bắt được trong tab, chọn chất lượng (4K/1080p/MP3) rồi tải ngay.</li>
       </ul>
     </section>
 
-    <section class="guide-card" id="tai-nhanh">
-      <h2>2. Tải nhanh 1 hoặc hàng chục link cùng lúc</h2>
+    <section class="guide-card" id="web">
+      <h2>2. Tải trực tiếp ngay trên Web (linkpod.pages.dev)</h2>
       <ul class="guide-list">
-        <li>Sao chép đường dẫn video từ trình duyệt rồi bấm nút <strong>📋 Dán</strong> (hoặc nhấn <kbd>Ctrl+V</kbd>) vào ô nhập link.</li>
-        <li>Bạn có thể dán <strong>nhiều đường dẫn cùng lúc</strong> (mỗi dòng 1 link) — LinkPod tự tách lọc từng liên kết và xếp hàng tải song song.</li>
-        <li>Bấm <strong>🔍 Phân tích</strong> nếu muốn xem trước tên video, thời lượng và các độ phân giải có sẵn; hoặc bấm thẳng <strong>⬇ Tải ngay</strong> để bắt đầu tải luôn.</li>
-        <li>Sau khi tải xong, bấm chuột phải vào tác vụ (hoặc dùng các nút thao tác nhanh) để <strong>Mở video</strong>, <strong>Mở thư mục chứa file</strong> hoặc <strong>Tải lại</strong>.</li>
+        <li>Mở ứng dụng <strong>LinkPod Desktop</strong> trên máy → cầu nối cục bộ <code>127.0.0.1:17890</code> tự kích hoạt.</li>
+        <li>Truy cập <a href="index.html#web-downloader">LinkPod Web Studio</a>: thanh trạng thái tự chuyển sang <strong>🟢 LinkPod trên máy</strong>. Dán 1 hoặc nhiều link, bấm <strong>🔍 Phân tích</strong> hoặc <strong>⬇ Tải ngay</strong> để theo dõi tiến trình trực tiếp trên trình duyệt và bấm <strong>📂 Mở thư mục</strong> ngay khi xong.</li>
+        <li>Với link trực tiếp <code>.mp4</code> / <code>.webm</code> / <code>.mp3</code>, bạn có thể tải thẳng trên web ngay cả khi chưa cài ứng dụng.</li>
+      </ul>
+    </section>
+
+    <section class="guide-card" id="vps">
+      <h2>3. Tự dựng Backend Docker trên VPS (Oracle Free Tier / Ubuntu)</h2>
+      <ul class="guide-list">
+        <li>Nếu muốn mọi thiết bị (kể cả điện thoại hoặc máy không cài app) dán link YouTube/TikTok lên <code>linkpod.pages.dev</code> tải thẳng: chạy Docker backend có sẵn trong thư mục <code>server/</code> của repo GitHub:</li>
+      </ul>
+      <pre>git clone https://github.com/phuclt093/LinkPod.git
+cd LinkPod/server
+docker compose up -d --build</pre>
+      <ul class="guide-list">
+        <li>Bọc HTTPS bằng <code>cloudflared tunnel --url http://127.0.0.1:17890</code> hoặc Caddy, rồi dán URL vào mục <strong>⚙ Kết nối Server VPS</strong> trên trang chủ LinkPod hoặc trong Extension.</li>
       </ul>
     </section>
 
     <section class="guide-card" id="chat-luong">
-      <h2>3. Chọn chất lượng, phụ đề &amp; danh sách phát</h2>
+      <h2>4. Chất lượng, phụ đề, playlist &amp; video cần đăng nhập</h2>
       <ul class="guide-list">
-        <li><strong>Tốt nhất (MP4 tự động):</strong> chọn luồng hình ảnh và âm thanh nét nhất có thể rồi ghép chuẩn MP4.</li>
-        <li><strong>4K (2160p) / Full HD (1080p) / HD (720p) / SD (480p):</strong> giới hạn đúng độ phân giải mong muốn để tiết kiệm dung lượng.</li>
-        <li><strong>Chỉ âm thanh (MP3 320kbps / M4A):</strong> tách thẳng file nhạc chất lượng cao từ video hoặc MV.</li>
-        <li><strong>Kèm phụ đề:</strong> tự động tải thêm file phụ đề tiếng Việt / tiếng Anh (<code>.srt</code>) đặt ngay cạnh file video.</li>
-        <li><strong>Cả playlist:</strong> bật tùy chọn này khi bạn muốn tải toàn bộ video trong một danh sách phát YouTube.</li>
-      </ul>
-    </section>
-
-    <section class="guide-card" id="cookie">
-      <h2>4. Tải video giới hạn độ tuổi hoặc cần đăng nhập</h2>
-      <ul class="guide-list">
-        <li>Một số video trên Facebook, Instagram, YouTube thành viên hoặc trang học tập nội bộ yêu cầu bạn đang đăng nhập trình duyệt.</li>
-        <li>Chọn trình duyệt bạn đang đăng nhập (<strong>Firefox</strong>, <strong>Google Chrome</strong>, <strong>Edge</strong>…) ở mục <strong>Cookie trình duyệt</strong> trước khi bấm Tải. Cookie chỉ được đọc cục bộ trên máy bạn, không gửi đi bất kỳ đâu.</li>
+        <li><strong>Tốt nhất (MP4) / 4K / 1080p / 720p:</strong> tự ghép luồng video nét nhất với âm thanh gốc bằng <code>ffmpeg</code>.</li>
+        <li><strong>MP3 320kbps / M4A:</strong> tách riêng âm thanh chất lượng cao.</li>
+        <li><strong>Cookie trình duyệt:</strong> trong LinkPod Desktop, chọn Firefox / Chrome / Edge để tải video cần đăng nhập (cookie chỉ đọc cục bộ trên máy bạn).</li>
       </ul>
     </section>
 
     <section class="guide-card" id="cap-nhat">
       <h2>5. Cập nhật lõi yt-dlp &amp; ứng dụng LinkPod</h2>
-      <p>Nếu một trang web bất ngờ báo lỗi tải do họ mới đổi thuật toán, hãy bấm <strong>⚡ Cập nhật yt-dlp</strong> ngay trên thanh tiêu đề để tải phiên bản lõi mới nhất chỉ trong vài giây. Ngoài ra, nút <strong>🔄 Cập nhật</strong> sẽ tự kiểm tra và nâng cấp phiên bản mới của LinkPod.</p>
+      <p>Khi một trang web đổi cơ chế phát video, bấm <strong>⚡ Cập nhật yt-dlp</strong> ngay trên thanh tiêu đề để tải phiên bản lõi mới nhất trong vài giây. Nút <strong>🔄 Cập nhật</strong> giúp nâng cấp LinkPod lên bản mới chỉ với 1 chạm.</p>
     </section>
   </main>
 
@@ -100,12 +103,12 @@
     <div class="foot-inner">
       <div>
         <div class="foot-title">LinkPod</div>
-        <p>Công cụ tải video &amp; âm thanh siêu nhẹ, miễn phí, mã nguồn mở MIT.</p>
+        <p>Công cụ tải video &amp; âm thanh Hybrid, miễn phí, mã nguồn mở MIT.</p>
       </div>
       <div>
         <div class="foot-title">Liên kết</div>
-        <a href="index.html">Trang chủ</a>
-        <a href="download.html">Tải bản cài đặt</a>
+        <a href="index.html">Trang chủ &amp; Web Studio</a>
+        <a href="download.html">Tải App &amp; Extension</a>
       </div>
       <div>
         <div class="foot-title">Bộ công cụ Pod</div>

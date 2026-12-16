@@ -29,10 +29,19 @@ jobs:
             bash packaging/linux/build-deb.sh
           fi
           dpkg-deb --info dist/linkpod_*.deb
+      - name: Đóng gói Browser Extension (.zip)
+        env:
+          LINKPOD_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          VER="${LINKPOD_VERSION#v}"
+          if [ -z "$VER" ]; then VER="$(tr -d '[:space:]' < VERSION)"; fi
+          (cd extension && zip -r "../dist/LinkPod-Extension-${VER}.zip" .)
       - uses: actions/upload-artifact@v4
         with:
           name: linkpod-linux-deb
-          path: dist/linkpod_*.deb
+          path: |
+            dist/linkpod_*.deb
+            dist/LinkPod-Extension-*.zip
 
   windows:
     runs-on: windows-latest

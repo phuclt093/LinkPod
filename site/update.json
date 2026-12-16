@@ -1,21 +1,25 @@
 {
-  "version": "1.0.0",
-  "tag_name": "v1.0.0",
-  "html_url": "https://github.com/phuclt093/LinkPod/releases/tag/v1.0.0",
-  "notes": "Phiên bản đầu tiên LinkPod v1.0.0: tải video 4K/1080p MP4 và tách nhạc MP3/M4A từ 1.000+ trang web (YouTube, TikTok, Facebook, Instagram, X, Bilibili, HLS), hỗ trợ dán nhiều link hàng loạt, phụ đề, playlist, cookie trình duyệt, tự cập nhật yt-dlp và tự cập nhật ứng dụng 1 chạm.",
-  "published_at": "2026-12-15T16:40:00Z",
+  "version": "1.1.0",
+  "tag_name": "v1.1.0",
+  "html_url": "https://github.com/phuclt093/LinkPod/releases/tag/v1.1.0",
+  "notes": "LinkPod Hybrid v1.1.0: tích hợp Local Bridge HTTP (127.0.0.1:17890) cho Linux & Windows, ra mắt Browser Extension MV3 (Chrome/Edge/Firefox) tự bắt luồng video & hiện nút tải nổi trên video, nâng cấp Web Downloader tải trực tiếp trên linkpod.pages.dev, kèm sẵn Docker Server backend cho VPS.",
+  "published_at": "2026-12-16T01:35:00Z",
   "assets": [
     {
-      "name": "LinkPod-Setup-1.0.0.exe",
-      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Setup-1.0.0.exe"
+      "name": "LinkPod-Setup-1.1.0.exe",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/LinkPod-Setup-1.1.0.exe"
     },
     {
-      "name": "LinkPod-Portable-1.0.0-win64.zip",
-      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Portable-1.0.0-win64.zip"
+      "name": "LinkPod-Portable-1.1.0-win64.zip",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/LinkPod-Portable-1.1.0-win64.zip"
     },
     {
-      "name": "linkpod_1.0.0_amd64.deb",
-      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/linkpod_1.0.0_amd64.deb"
+      "name": "linkpod_1.1.0_amd64.deb",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/linkpod_1.1.0_amd64.deb"
+    },
+    {
+      "name": "LinkPod-Extension-1.1.0.zip",
+      "browser_download_url": "https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/LinkPod-Extension-1.1.0.zip"
     }
   ]
 }

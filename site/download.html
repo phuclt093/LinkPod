@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tải LinkPod — Windows &amp; Linux</title>
+  <title>Tải LinkPod — Windows, Linux &amp; Browser Extension</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="site-pages.css" />
   <style>
@@ -41,12 +41,12 @@
   </header>
 
   <main class="wrap narrow page-head">
-    <p class="kicker"><span class="kicker-dot"></span>Tải bản cài đặt · v1.0.0</p>
-    <h1>Chọn hệ điều hành bạn đang dùng</h1>
-    <p class="sub">Ứng dụng tải video &amp; âm thanh siêu gọn nhẹ, miễn phí theo giấy phép MIT. Hỗ trợ Windows 10/11 (<strong>.exe</strong> / Portable <strong>.zip</strong>) và Linux Ubuntu, Mint, Debian (<strong>.deb</strong>).</p>
+    <p class="kicker"><span class="kicker-dot"></span>Tải bản cài đặt · Hybrid v1.1.0</p>
+    <h1>Chọn phiên bản phù hợp với bạn</h1>
+    <p class="sub">Ứng dụng tải video &amp; âm thanh siêu gọn nhẹ (MIT), tích hợp cầu nối cục bộ cho <strong>Web LinkPod</strong> và <strong>Browser Extension</strong>.</p>
 
     <div class="os-pick">
-      <a class="os-card" id="dl-windows" href="https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Setup-1.0.0.exe">
+      <a class="os-card" id="dl-windows" href="https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/LinkPod-Setup-1.1.0.exe">
         <span class="os-badge">Khuyên dùng cho máy bạn</span>
         <div class="os-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor">
@@ -54,11 +54,11 @@
           </svg>
         </div>
         <h3>Windows (.exe)</h3>
-        <p>Bộ cài <code>LinkPod-Setup-1.0.0.exe</code> cho Windows 10 / 11 (64-bit). Không cần quyền Admin, mở lần đầu tự tải lõi <code>yt-dlp</code> chính chủ.</p>
+        <p>Bộ cài <code>LinkPod-Setup-1.1.0.exe</code> cho Windows 10 / 11 (64-bit). Tự bật Local Bridge <code>127.0.0.1:17890</code> không cần quyền Admin.</p>
         <span class="btn">Tải bản Windows</span>
       </a>
 
-      <a class="os-card" id="dl-linux" href="https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/linkpod_1.0.0_amd64.deb">
+      <a class="os-card" id="dl-linux" href="https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/linkpod_1.1.0_amd64.deb">
         <span class="os-badge">Khuyên dùng cho máy bạn</span>
         <div class="os-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -70,20 +70,36 @@
           </svg>
         </div>
         <h3>Linux (.deb)</h3>
-        <p>Gói cài <code>linkpod_1.0.0_amd64.deb</code> cho Ubuntu, Linux Mint, Debian (64-bit). Tích hợp sẵn GTK3 và tự cấu hình <code>ffmpeg</code>.</p>
+        <p>Gói cài <code>linkpod_1.1.0_amd64.deb</code> cho Ubuntu, Linux Mint, Debian (64-bit). Kèm GTK3 &amp; Local Bridge cho Web/Extension.</p>
         <span class="btn">Tải bản Linux</span>
       </a>
     </div>
 
     <div class="hint-box" id="osHint"></div>
 
-    <section class="section" style="margin-top: 36px;">
+    <section class="section" style="margin-top: 28px;">
       <div class="guide-card">
-        <h2>Cài nhanh sau khi tải</h2>
-        <p><strong>Windows:</strong> mở trực tiếp file <code>LinkPod-Setup-1.0.0.exe</code> → bấm <strong>Next</strong> → <strong>Install</strong> → <strong>Finish</strong>. Nếu muốn dùng không cần cài đặt, tải bản <a href="https://github.com/phuclt093/LinkPod/releases/download/v1.0.0/LinkPod-Portable-1.0.0-win64.zip">Portable .zip</a> giải nén chạy ngay.</p>
-        <p><strong>Linux (.deb):</strong> nhấp đúp file <code>linkpod_1.0.0_amd64.deb</code> → bấm <strong>Install Package (Cài đặt)</strong>, hoặc chạy một lệnh trong Terminal:</p>
-        <pre>sudo apt install ./linkpod_1.0.0_amd64.deb
+        <h2>🧩 Browser Extension (Chrome · Edge · Brave · Cốc Cốc · Firefox)</h2>
+        <p>Tự động bắt luồng video <code>.mp4</code> / <code>.m3u8</code> trong tab và hiện nút nổi <strong>⬇ Tải LinkPod</strong> ngay trên góc video.</p>
+        <p><a class="btn" href="downloads/LinkPod-Extension-1.1.0.zip" download>⬇ Tải Extension LinkPod v1.1.0 (.zip)</a></p>
+        <p style="margin-top: 12px;"><strong>Cách cài nhanh (30 giây):</strong></p>
+        <ul class="guide-list">
+          <li><strong>Chrome / Edge / Brave / Cốc Cốc:</strong> Giải nén file <code>.zip</code> → mở <code>chrome://extensions</code> → bật <strong>Chế độ nhà phát triển (Developer mode)</strong> → bấm <strong>Tải tiện ích đã giải nén (Load unpacked)</strong> → chọn thư mục vừa giải nén.</li>
+          <li><strong>Firefox:</strong> Mở <code>about:debugging#/runtime/this-firefox</code> → bấm <strong>Load Temporary Add-on…</strong> → chọn file <code>manifest.json</code> trong thư mục vừa giải nén.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top: 24px;">
+      <div class="guide-card">
+        <h2>Cài nhanh App Desktop &amp; Docker VPS</h2>
+        <p><strong>Windows:</strong> mở file <code>LinkPod-Setup-1.1.0.exe</code> → <strong>Next</strong> → <strong>Install</strong> (hoặc bản <a href="https://github.com/phuclt093/LinkPod/releases/download/v1.1.0/LinkPod-Portable-1.1.0-win64.zip">Portable .zip</a> giải nén chạy ngay).</p>
+        <p><strong>Linux (.deb):</strong> nhấp đúp cài trực tiếp hoặc chạy:</p>
+        <pre>sudo apt install ./linkpod_1.1.0_amd64.deb
 linkpod</pre>
+        <p><strong>Tự host Backend trên VPS (Oracle Free Tier / Ubuntu Docker):</strong></p>
+        <pre>git clone https://github.com/phuclt093/LinkPod.git
+cd LinkPod/server &amp;&amp; docker compose up -d --build</pre>
       </div>
     </section>
   </main>
@@ -92,11 +108,11 @@ linkpod</pre>
     <div class="foot-inner">
       <div>
         <div class="foot-title">LinkPod</div>
-        <p>Công cụ tải video &amp; âm thanh siêu nhẹ, miễn phí, mã nguồn mở MIT.</p>
+        <p>Công cụ tải video &amp; âm thanh Hybrid, miễn phí, mã nguồn mở MIT.</p>
       </div>
       <div>
         <div class="foot-title">Liên kết</div>
-        <a href="index.html">Trang chủ</a>
+        <a href="index.html">Trang chủ &amp; Web Studio</a>
         <a href="huong-dan.html">Hướng dẫn sử dụng</a>
       </div>
       <div>
@@ -116,10 +132,10 @@ linkpod</pre>
       var ua = navigator.userAgent || '';
       var hint = document.getElementById('osHint');
       if (/Windows/i.test(ua)) {
-        hint.textContent = 'Phát hiện bạn đang dùng Windows — hãy chọn bản cài .exe được đánh dấu ở trên.';
+        hint.textContent = 'Phát hiện bạn đang dùng Windows — hãy chọn bản cài .exe được đánh dấu ở trên (và tải thêm Extension bên dưới nếu muốn bắt video 1 chạm).';
         document.getElementById('dl-windows').classList.add('os-preferred');
       } else if (/Linux/i.test(ua) && !/Android/i.test(ua)) {
-        hint.textContent = 'Phát hiện bạn đang dùng Linux — hãy chọn gói .deb được đánh dấu ở trên.';
+        hint.textContent = 'Phát hiện bạn đang dùng Linux — hãy chọn gói .deb được đánh dấu ở trên (và tải thêm Extension bên dưới nếu muốn bắt video 1 chạm).';
         document.getElementById('dl-linux').classList.add('os-preferred');
       }
     })();

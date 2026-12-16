@@ -1,0 +1,24 @@
+services:
+  linkpod-server:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: linkpod-server
+    restart: unless-stopped
+    ports:
+      - "17890:17890"
+    environment:
+      - LINKPOD_HOST=0.0.0.0
+      - LINKPOD_PORT=17890
+      - LINKPOD_MAX_CONCURRENT=2
+      - LINKPOD_FILE_TTL=1800
+      # Đặt mật khẩu API nếu muốn giới hạn chỉ mình bạn dùng:
+      # - LINKPOD_API_KEY=mat-khau-bi-mat-cua-ban
+      # Nếu chạy trên VPS datacenter (Oracle/AWS) và YouTube đòi đăng nhập, mount cookies.txt:
+      # - LINKPOD_COOKIES_FILE=/data/cookies.txt
+    volumes:
+      - linkpod_tmp:/tmp/linkpod-server
+      # - ./cookies.txt:/data/cookies.txt:ro
+
+volumes:
+  linkpod_tmp:

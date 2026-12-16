@@ -20,6 +20,7 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from . import ROOT_DIR, __version__  # noqa: E402
+from .bridge import LinkPodBridgeServer  # noqa: E402
 from .config import load_config, load_history, save_config, save_history  # noqa: E402
 from .engine import (  # noqa: E402
     COOKIES_BROWSERS,
@@ -75,6 +76,15 @@ class LinkPodWindow(Gtk.ApplicationWindow):
         self._build_ui()
         self._rebuild_task_list()
         self._refresh_engine_status()
+
+        # Khởi chạy cầu nối cục bộ 127.0.0.1:17890 cho Web LinkPod & Browser Extension
+        self._bridge = LinkPodBridgeServer(
+            on_enqueue=self._bridge_enqueue,
+            on_list_tasks=self._bridge_list_tasks,
+            on_open_folder=self._bridge_open_folder,
+            on_cancel=self._bridge_cancel,
+        )
+        self._bridge.start()
 
         if initial_urls:
             self.url_buf.set_text("\n".join(initial_urls))
@@ -462,7 +472,7 @@ class LinkPodWindow(Gtk.ApplicationWindow):
         self.preview_box.hide()
         self._set_status(f"Đã thêm {len(urls)} liên kết vào hàng đợi tải xuống.")
 
-    def _enqueue_download(self, url: str, quality: str, subs: bool, playlist: bool, cookies: str) -> None:
+    def _enqueue_download(self, url: str, quality: str, subs: bool, playlist: bool, cookies: str) -> DownloadTask:
         task = DownloadTask(
             task_id=uuid.uuid4().hex[:10],
             url=url,
@@ -478,6 +488,58 @@ class LinkPodWindow(Gtk.ApplicationWindow):
             args=(task, subs, playlist, cookies),
             daemon=True,
         ).start()
+        return task
+
+    def _bridge_enqueue(self, url: str, quality: str, subs: bool, playlist: bool, cookies: str) -> Dict[str, Any]:
+        evt = threading.Event()
+        holder: Dict[str, Any] = {}
+
+        def _do() -> bool:
+            t = self._enqueue_download(url, quality, subs, playlist, cookies)
+            self._set_status(f"Đã nhận link từ Web/Extension: {t.platform}")
+            holder["task_id"] = t.task_id
+            holder["platform"] = t.platform
+            evt.set()
+            return False
+
+        GLib.idle_add(_do)
+        evt.wait(timeout=5.0)
+        return holder
+
+    def _bridge_list_tasks(self) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for t in list(self.tasks)[:30]:
+            out.append(
+                {
+                    "task_id": t.task_id,
+                    "url": t.url,
+                    "title": t.title,
+                    "platform": t.platform,
+                    "quality": t.quality,
+                    "status": t.status,
+                    "progress": round(float(t.progress or 0.0), 4),
+                    "speed": t.speed,
+                    "eta": t.eta,
+                    "size_text": t.size_text,
+                    "filepath": t.filepath,
+                    "error": t.error,
+                }
+            )
+        return out
+
+    def _bridge_open_folder(self, task_id: str) -> bool:
+        for t in list(self.tasks):
+            if t.task_id == task_id and t.filepath:
+                GLib.idle_add(self._reveal_file, t.filepath)
+                return True
+        return False
+
+    def _bridge_cancel(self, task_id: str) -> bool:
+        for t in list(self.tasks):
+            if t.task_id == task_id:
+                GLib.idle_add(self._cancel_task, t)
+                return True
+        return False
 
     def _run_download_task(self, task: DownloadTask, subs: bool, playlist: bool, cookies: str) -> None:
         with self._dl_sem:
@@ -862,6 +924,8 @@ class LinkPodWindow(Gtk.ApplicationWindow):
         return False
 
     def _on_close(self, *_args) -> bool:
+        if getattr(self, "_bridge", None) is not None:
+            self._bridge.stop()
         for proc in list(self._procs.values()):
             try:
                 proc.terminate()

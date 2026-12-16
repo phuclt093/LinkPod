@@ -9,3 +9,4 @@ platform/windows/obj/
 *.deb
 *.exe
 *.zip
+!site/downloads/*.zip
