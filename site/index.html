@@ -245,9 +245,9 @@
   <div class="hero-band">
     <section class="hero">
       <div>
-        <p class="kicker"><span class="kicker-dot"></span>Hybrid v1.1 · Web · Extension · Desktop · Docker VPS</p>
-        <h1>Dán link là tải — trên Web, Extension hoặc ứng dụng Desktop</h1>
-        <p class="sub">LinkPod hỗ trợ tải video 4K/1080p MP4 &amp; tách nhạc MP3 từ hơn 1.000 trang web (YouTube, TikTok, Facebook, Instagram, X, Bilibili, HLS <code>.m3u8</code>). Dùng ngay trên web bằng cầu nối LinkPod cục bộ, cài Extension bắt video 1 chạm, hoặc nối vào Docker VPS riêng của bạn.</p>
+        <p class="kicker"><span class="kicker-dot"></span>Web · Tiện ích trình duyệt · Desktop</p>
+        <h1>Dán liên kết.<br><em>Chọn cách tải.</em></h1>
+        <p class="sub">Lưu video MP4 hoặc tách âm thanh MP3. Kết nối với ứng dụng LinkPod trên máy hoặc máy chủ riêng để xử lý nhiều liên kết.</p>
         <div class="row">
           <a class="btn js-dl" href="download.html">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -255,7 +255,7 @@
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Tải App &amp; Extension v1.1.0</span>
+            <span>Tải ứng dụng &amp; tiện ích</span>
           </a>
           <a class="btn ghost" href="huong-dan.html">Xem hướng dẫn</a>
         </div>
@@ -289,6 +289,10 @@
           <button type="button" class="lp-retry-btn" id="webRetryConnBtn">↻ Kiểm tra lại</button>
         </div>
 
+        <div class="lp-conn-row">
+          <label for="webUrlInput">Mỗi dòng một liên kết</label>
+          <button type="button" class="lp-retry-btn" id="clearLinks">Xóa nội dung</button>
+        </div>
         <textarea id="webUrlInput" class="lp-web-input" placeholder="Dán 1 hoặc nhiều link video (YouTube, TikTok, Facebook, .mp4, .m3u8)…"></textarea>
 
         <div class="lp-web-bar">

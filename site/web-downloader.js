@@ -8,6 +8,11 @@
 
   const badgeEl = document.getElementById('webConnBadge');
   const urlInp = document.getElementById('webUrlInput');
+  document.getElementById('clearLinks')?.addEventListener('click', () => {
+    urlInp.value = '';
+    urlInp.dispatchEvent(new Event('input', { bubbles: true }));
+    urlInp.focus();
+  });
   const qualitySel = document.getElementById('webQuality');
   const subsChk = document.getElementById('webSubs');
   const probeBtn = document.getElementById('webProbeBtn');

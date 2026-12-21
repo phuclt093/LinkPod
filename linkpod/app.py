@@ -48,6 +48,7 @@ class LinkPodWindow(Gtk.ApplicationWindow):
         self.app_ref = app
         self.config = load_config()
         self.tasks: List[DownloadTask] = []
+        self._task_lock = threading.Lock()
         self._procs: Dict[str, subprocess.Popen] = {}
         self._row_widgets: Dict[str, Dict[str, Any]] = {}
         self._dl_sem = threading.Semaphore(int(self.config.get("max_concurrent") or 3))
@@ -84,7 +85,8 @@ class LinkPodWindow(Gtk.ApplicationWindow):
             on_open_folder=self._bridge_open_folder,
             on_cancel=self._bridge_cancel,
         )
-        self._bridge.start()
+        if not self._bridge.start():
+            self._set_status("Không mở được cầu nối cổng 17890. Kiểm tra LinkPod có đang chạy ở cửa sổ khác không.")
 
         if initial_urls:
             self.url_buf.set_text("\n".join(initial_urls))
@@ -547,13 +549,16 @@ class LinkPodWindow(Gtk.ApplicationWindow):
                 return
             ok, ytdlp_bin = ensure_ytdlp(on_progress=lambda m: self._set_status(m))
             GLib.idle_add(self._refresh_engine_status)
-            if not ok:
-                task.status = "failed"
-                task.error = ytdlp_bin
-                GLib.idle_add(self._update_task_row, task)
-                return
+            with self._task_lock:
+                if task.status == "cancelled":
+                    return
+                if not ok:
+                    task.status = "failed"
+                    task.error = ytdlp_bin
+                    GLib.idle_add(self._update_task_row, task)
+                    return
 
-            task.status = "downloading"
+                task.status = "downloading"
             GLib.idle_add(self._update_task_row, task)
 
             out_dir = self._get_save_dir()
@@ -567,14 +572,17 @@ class LinkPodWindow(Gtk.ApplicationWindow):
                 cookies_browser=cookies,
             )
             try:
-                proc = subprocess.Popen(
-                    cmd,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    bufsize=1,
-                )
-                self._procs[task.task_id] = proc
+                with self._task_lock:
+                    if task.status == "cancelled":
+                        return
+                    proc = subprocess.Popen(
+                        cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        bufsize=1,
+                    )
+                    self._procs[task.task_id] = proc
                 last_err = ""
                 assert proc.stdout is not None
                 for raw_line in proc.stdout:
@@ -594,7 +602,10 @@ class LinkPodWindow(Gtk.ApplicationWindow):
                                 task.size_text = parsed["size"]
                             GLib.idle_add(self._update_task_row, task)
                         elif ptype == "merging":
-                            task.status = "merging"
+                            with self._task_lock:
+                                if task.status == "cancelled":
+                                    break
+                                task.status = "merging"
                             task.progress = 0.99
                             GLib.idle_add(self._update_task_row, task)
                         elif ptype == "file":
@@ -613,25 +624,27 @@ class LinkPodWindow(Gtk.ApplicationWindow):
                         last_err = line.split("ERROR:", 1)[1].strip()[:220]
 
                 rc = proc.wait()
-                self._procs.pop(task.task_id, None)
-                if task.status == "cancelled":
-                    pass
-                elif rc == 0 or (task.filepath and Path(task.filepath).is_file()):
-                    task.status = "done"
-                    task.progress = 1.0
-                    if task.filepath and Path(task.filepath).is_file():
-                        sz_mb = Path(task.filepath).stat().st_size / (1024 * 1024)
-                        task.size_text = f"{sz_mb:.1f} MB"
-                    self._set_status(f"Đã tải xong: {task.title}")
-                else:
-                    task.status = "failed"
-                    task.error = last_err or f"Mã lỗi yt-dlp ({rc})"
-                    self._set_status(f"Tải thất bại: {task.error}")
+                with self._task_lock:
+                    self._procs.pop(task.task_id, None)
+                    if task.status == "cancelled":
+                        pass
+                    elif rc == 0 or (task.filepath and Path(task.filepath).is_file()):
+                        task.status = "done"
+                        task.progress = 1.0
+                        if task.filepath and Path(task.filepath).is_file():
+                            sz_mb = Path(task.filepath).stat().st_size / (1024 * 1024)
+                            task.size_text = f"{sz_mb:.1f} MB"
+                        self._set_status(f"Đã tải xong: {task.title}")
+                    else:
+                        task.status = "failed"
+                        task.error = last_err or f"Mã lỗi yt-dlp ({rc})"
+                        self._set_status(f"Tải thất bại: {task.error}")
             except Exception as exc:
-                self._procs.pop(task.task_id, None)
-                if task.status != "cancelled":
-                    task.status = "failed"
-                    task.error = str(exc)
+                with self._task_lock:
+                    self._procs.pop(task.task_id, None)
+                    if task.status != "cancelled":
+                        task.status = "failed"
+                        task.error = str(exc)
 
             GLib.idle_add(self._finish_task_ui, task)
 
@@ -641,8 +654,11 @@ class LinkPodWindow(Gtk.ApplicationWindow):
         return False
 
     def _cancel_task(self, task: DownloadTask) -> None:
-        task.status = "cancelled"
-        proc = self._procs.pop(task.task_id, None)
+        with self._task_lock:
+            if task.status not in ("queued", "downloading", "merging"):
+                return
+            task.status = "cancelled"
+            proc = self._procs.pop(task.task_id, None)
         if proc is not None:
             try:
                 proc.terminate()
