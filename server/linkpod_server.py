@@ -74,6 +74,7 @@ class LinkPodRemoteEngine:
         self.work_dir = work_dir
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self._sem = threading.Semaphore(max_concurrent)
+        self._capacity = max_concurrent * 3
         self._lock = threading.Lock()
         self._tasks: Dict[str, ServerTask] = {}
         self._order: List[str] = []
@@ -109,6 +110,9 @@ class LinkPodRemoteEngine:
             status="queued",
         )
         with self._lock:
+            if sum(t.status not in ("done", "failed", "cancelled")
+                   for t in self._tasks.values()) >= self._capacity:
+                raise OverflowError("Hàng đợi đã đầy. Mở LinkPod Desktop hoặc thử lại sau.")
             self._tasks[tid] = task
             self._order.insert(0, tid)
         threading.Thread(target=self._run, args=(task, subtitles, playlist), daemon=True).start()
@@ -388,7 +392,11 @@ def create_server(host: str = HOST, port: int = PORT, engine: Optional[LinkPodRe
                 quality = str(data.get("quality") or "best_mp4")
                 subs = bool(data.get("subtitles", False))
                 playlist = bool(data.get("playlist", False))
-                task = eng.enqueue(url, quality=quality, subtitles=subs, playlist=playlist)
+                try:
+                    task = eng.enqueue(url, quality=quality, subtitles=subs, playlist=playlist)
+                except OverflowError as exc:
+                    self._send_json(429, {"ok": False, "error": str(exc)})
+                    return
                 self._send_json(200, {"ok": True, "mode": "server", "task_id": task.task_id, "platform": task.platform})
                 return
 

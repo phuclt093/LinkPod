@@ -164,6 +164,16 @@ class TestLinkPodConfigAndUpdater(unittest.TestCase):
 
 
 class TestLinkPodHybridBridgeAndServer(unittest.TestCase):
+    def test_server_capacity(self):
+        from server.linkpod_server import LinkPodRemoteEngine
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("threading.Thread.start"):
+            engine = LinkPodRemoteEngine(Path(tmp), max_concurrent=1)
+            tasks = [engine.enqueue("https://example.org/video") for _ in range(3)]
+            with self.assertRaises(OverflowError):
+                engine.enqueue("https://example.org/full")
+            tasks[0].status = "done"
+            engine.enqueue("https://example.org/next")
+
     def test_bridge_origin_policy_and_endpoints(self):
         import json
         import urllib.error

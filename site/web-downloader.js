@@ -4,7 +4,7 @@
   const LOCAL_BRIDGE = 'http://127.0.0.1:17890';
   const LS_SERVER = 'linkpod_server_url';
   const LS_KEY = 'linkpod_server_key';
-  const DIRECT_MEDIA_RE = /\.(mp4|webm|mkv|mp3|m4a)(\?|#|$)/i;
+  const DIRECT_MEDIA_RE = /\.(mp4|webm|mkv|mp3|m4a|mov|ogg|wav|flac|aac|m4v)(\?|#|$)/i;
 
   const badgeEl = document.getElementById('webConnBadge');
   const urlInp = document.getElementById('webUrlInput');
@@ -27,8 +27,6 @@
 
   if (!urlInp || !dlBtn) return;
 
-  let backend = { connected: false, mode: 'browser', baseUrl: '', apiKey: '', info: null };
-  let pollTimer = null;
   const autoSavedIds = new Set();
 
   function setMsg(text, isErr) {
@@ -66,51 +64,11 @@
     return null;
   }
 
-  async function refreshConnection() {
-    if (badgeEl) {
-      badgeEl.className = 'lp-conn-badge';
-      badgeEl.textContent = 'Đang dò LinkPod…';
-    }
-    const local = await ping(LOCAL_BRIDGE, '', 900);
-    if (local) {
-      backend = { connected: true, mode: 'local', baseUrl: LOCAL_BRIDGE, apiKey: '', info: local };
-      if (badgeEl) {
-        badgeEl.className = 'lp-conn-badge ok';
-        badgeEl.textContent = `🟢 LinkPod trên máy (v${local.version || '1.1'})`;
-      }
-      setMsg('Đã kết nối LinkPod Desktop cục bộ — tải 4K/MP3 trực tiếp về máy tốc độ tối đa.');
-      startPolling();
-      return;
-    }
-
-    const srvUrl = (localStorage.getItem(LS_SERVER) || '').trim();
-    const srvKey = (localStorage.getItem(LS_KEY) || '').trim();
-    if (srvUrl) {
-      const remote = await ping(srvUrl, srvKey, 2800);
-      if (remote) {
-        backend = { connected: true, mode: 'server', baseUrl: remote.baseUrl, apiKey: srvKey, info: remote };
-        if (badgeEl) {
-          badgeEl.className = 'lp-conn-badge srv';
-          badgeEl.textContent = '☁ Server VPS đã kết nối';
-        }
-        setMsg('Đã kết nối Server VPS của bạn — video sẽ xử lý trên VPS và tự tải về trình duyệt.');
-        startPolling();
-        return;
-      }
-    }
-
-    backend = { connected: false, mode: 'browser', baseUrl: '', apiKey: '', info: null };
-    if (badgeEl) {
-      badgeEl.className = 'lp-conn-badge';
-      badgeEl.textContent = '⚡ Chưa nối App / VPS';
-    }
-    setMsg('Mở LinkPod trên máy, cài Extension, hoặc gắn Server VPS bên dưới để tải YouTube/TikTok/Facebook (link .mp4/.mp3 trực tiếp tải được ngay).');
-  }
-
-  async function apiFetch(path, opts) {
+  async function apiFetch(backend, path, opts) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {});
     if (backend.apiKey) headers['X-LinkPod-Key'] = backend.apiKey;
-    const resp = await fetch(`${backend.baseUrl}${path}`, Object.assign({}, opts, { headers }));
+    const resp = await fetch(`${backend.baseUrl}${path}`, { ...opts, headers, signal: AbortSignal.timeout(path === "/api/probe" ? 45000 : 12000) });
+    if ([429, 503].includes(resp.status)) throw new Error('Máy chủ đang bận. Mở Desktop hoặc thử lại sau.');
     const data = await resp.json();
     if (!resp.ok || !data.ok) {
       throw new Error((data && data.error) || `HTTP ${resp.status}`);
@@ -118,14 +76,14 @@
     return data;
   }
 
-  function renderTasks(tasks) {
+  function renderTasks(tasks, backend, taskListEl) {
     if (!taskListEl) return;
     if (!tasks || !tasks.length) {
       taskListEl.innerHTML = '';
       return;
     }
     taskListEl.innerHTML = '';
-    for (const t of tasks.slice(0, 6)) {
+    for (const t of tasks) {
       const pct = Math.round((t.progress || 0) * 100);
       const card = document.createElement('div');
       card.className = 'lp-task-card';
@@ -144,6 +102,7 @@
       else if (t.status === 'failed') badge.textContent = '✕ Lỗi';
       else if (t.status === 'merging') badge.textContent = '⚙ Gộp ffmpeg';
       else if (t.status === 'downloading') badge.textContent = `${pct}%`;
+      else if (t.status === 'cancelled') badge.textContent = 'Đã hủy';
       else badge.textContent = 'Đang chờ…';
 
       top.appendChild(title);
@@ -172,7 +131,7 @@
           btn.type = 'button';
           btn.className = 'lp-mini-btn';
           btn.textContent = '📂 Mở thư mục';
-          btn.addEventListener('click', () => apiFetch(`/api/open-folder/${encodeURIComponent(t.task_id)}`, { method: 'POST', body: '{}' }).catch(() => {}));
+          btn.addEventListener('click', () => apiFetch(backend, `/api/open-folder/${encodeURIComponent(t.task_id)}`, { method: 'POST', body: '{}' }).catch(() => {}));
           meta.appendChild(btn);
         } else if (backend.mode === 'server' && t.download_url) {
           const dlUrl = `${backend.baseUrl}${t.download_url}${backend.apiKey ? `?key=${encodeURIComponent(backend.apiKey)}` : ''}`;
@@ -197,94 +156,142 @@
     }
   }
 
-  async function pollOnce() {
-    if (!backend.connected) return;
-    try {
-      const d = await apiFetch('/api/tasks', { method: 'GET' });
-      renderTasks(d.tasks || []);
-    } catch (e) {}
+  const mode = document.getElementById('webMode');
+  const directBox = document.getElementById('webDirect');
+  const browser = { mode: 'browser', name: 'Trình duyệt' };
+  const groups = new Map();
+
+  function isMedia(url) {
+    try { return DIRECT_MEDIA_RE.test(new URL(url).pathname); }
+    catch { return false; }
   }
 
-  function startPolling() {
-    if (pollTimer) clearInterval(pollTimer);
-    pollOnce();
-    pollTimer = setInterval(pollOnce, 1500);
+  async function choose(urls) {
+    const routes = new Map();
+    const selected = mode.value;
+    if (['auto', 'local'].includes(selected) && await ping(LOCAL_BRIDGE, '', 1200)) {
+      const local = { mode: 'local', name: 'Desktop', baseUrl: LOCAL_BRIDGE };
+      for (const url of urls) routes.set(url, local);
+      return routes;
+    }
+    if (selected === 'browser' || (selected === 'auto' && !subsChk.checked && qualitySel.value === 'best_mp4')) {
+      for (const url of urls) if (isMedia(url)) routes.set(url, browser);
+    }
+    const baseUrl = localStorage.getItem(LS_SERVER);
+    const apiKey = localStorage.getItem(LS_KEY);
+    if (routes.size < urls.length && ['auto', 'server'].includes(selected) && baseUrl &&
+        await ping(baseUrl, apiKey, 2800)) {
+      const server = { mode: 'server', name: 'VPS', baseUrl, apiKey };
+      for (const url of urls) if (!routes.has(url)) routes.set(url, server);
+    }
+    return routes;
   }
 
-  if (probeBtn) {
-    probeBtn.addEventListener('click', async () => {
-      const urls = extractUrls(urlInp.value);
-      if (!urls.length) { setMsg('Hãy dán một đường dẫn video hợp lệ trước.', true); return; }
-      if (!backend.connected) {
-        setMsg('Cần mở ứng dụng LinkPod trên máy hoặc kết nối Server VPS để phân tích link YouTube/TikTok/Facebook.', true);
-        return;
-      }
-      probeBtn.disabled = true;
-      setMsg('Đang phân tích thông tin video…');
+  function watch(backend, id) {
+    const key = JSON.stringify(backend);
+    let group = groups.get(key);
+    if (!group) {
+      const box = document.createElement('div');
+      taskListEl.appendChild(box);
+      group = { box, ids: new Set(), running: false };
+      groups.set(key, group);
+    }
+    group.ids.add(id);
+    if (group.running) return;
+    group.running = true;
+    let failures = 0;
+    let missing = 0;
+    async function poll() {
       try {
-        const info = await apiFetch('/api/probe', { method: 'POST', body: JSON.stringify({ url: urls[0] }) });
-        if (previewBox) {
-          const hs = (info.heights || []).map((h) => `${h}p`).join(', ');
-          previewBox.style.display = 'block';
-          previewBox.textContent = `✓ ${info.platform || 'Web'} · ${info.title || urls[0]}${info.duration ? ' (' + info.duration + ')' : ''}${hs ? ' · Có sẵn: ' + hs : ''}`;
+        const data = await apiFetch(backend, '/api/tasks', { method: 'GET' });
+        const tasks = data.tasks.filter(t => group.ids.has(t.task_id));
+        renderTasks(tasks, backend, group.box);
+        if (failures) setMsg('Đã kết nối lại ' + backend.name);
+        failures = 0;
+        missing = tasks.length < group.ids.size ? missing + 1 : 0;
+        if ((!missing || missing >= 10) && tasks.every(t => ['done','failed','cancelled'].includes(t.status))) {
+          groups.delete(key);
+          if (missing) setMsg('Một số lượt tải không còn trong danh sách của ' + backend.name, true);
+          return;
         }
-        setMsg('Phân tích thành công! Chọn chất lượng rồi bấm Tải ngay.');
-      } catch (err) {
-        setMsg(`Không phân tích được: ${err.message}`, true);
-      } finally {
-        probeBtn.disabled = false;
+      } catch {
+        failures++;
+        setMsg('Mất kết nối ' + backend.name + '. Đang thử lại, không gửi lại lượt tải.', true);
       }
-    });
+      setTimeout(poll, Math.min(30000, 1800 * 2 ** failures));
+    }
+    poll();
   }
 
-  dlBtn.addEventListener('click', async () => {
+  function direct(url, download) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.download = '';
+    link.className = 'lp-mini-btn';
+    link.textContent = 'Mở tệp gốc · ' + new URL(url).pathname.split('/').pop();
+    directBox.appendChild(link);
+    if (download) link.click();
+  }
+
+  function lock(value) {
+    for (const el of [mode, urlInp, dlBtn, probeBtn, retryBtn, saveSrvBtn, document.getElementById('clearLinks')]) el.disabled = value;
+    qualitySel.disabled = subsChk.disabled = value || mode.value === 'browser';
+  }
+
+  async function run(action) {
     const urls = extractUrls(urlInp.value);
-    if (!urls.length) { setMsg('Chưa có đường dẫn video hợp lệ (http/https).', true); return; }
-
-    if (!backend.connected) {
-      // Cho phép tải ngay nếu là file media trực tiếp (.mp4/.webm/.mp3/.m4a)
-      const directUrls = urls.filter((u) => DIRECT_MEDIA_RE.test(u));
-      if (directUrls.length === urls.length) {
-        for (const u of directUrls) {
-          const a = document.createElement('a');
-          a.href = u;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          a.download = '';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        }
-        setMsg(`✓ Đã mở tải trực tiếp ${directUrls.length} tệp media bằng trình duyệt.`);
-        return;
-      }
-      setMsg('Link YouTube/TikTok/Facebook cần mở LinkPod Desktop trên máy (hoặc kết nối VPS ở mục ⚙ bên dưới).', true);
-      return;
-    }
-
-    dlBtn.disabled = true;
+    const check = action === 'check';
+    const download = action === 'download';
+    if (check && !urls.length) urls.push('');
+    if (!urls.length) return setMsg('Hãy dán liên kết HTTP hoặc HTTPS.', true);
+    if (!download) urls.splice(1);
+    lock(true);
+    previewBox.style.display = 'none';
+    if (!check) directBox.replaceChildren();
+    setMsg('Đang chọn phương thức tải…');
+    const pending = new Set(urls);
     try {
-      for (const u of urls) {
-        await apiFetch('/api/download', {
-          method: 'POST',
-          body: JSON.stringify({
-            url: u,
-            quality: (qualitySel && qualitySel.value) || 'best_mp4',
-            subtitles: !!(subsChk && subsChk.checked),
-            playlist: false
-          })
-        });
+      const routes = await choose(urls);
+      const names = new Set([...routes.values()].map(r => r.name));
+      badgeEl.textContent = [...names].join(' + ') || 'Chưa kết nối';
+      badgeEl.className = 'lp-conn-badge' + (names.size ? ' ok' : '');
+      const hint = mode.value === 'browser' ? 'Dán link tệp gốc như .mp4 hoặc .mp3.' :
+        mode.value === 'local' ? 'Hãy mở LinkPod Desktop.' :
+        mode.value === 'server' ? 'Kiểm tra kết nối VPS.' : 'Tệp gốc có thể tải trực tiếp. Link trang video cần Desktop hoặc VPS.';
+      if (check) return setMsg(names.size ? 'Sẵn sàng sử dụng ' + badgeEl.textContent : hint);
+      for (const [url, route] of routes) {
+        if (route === browser) {
+          direct(url, download);
+        } else if (!download) {
+          const info = await apiFetch(route, '/api/probe', { method: 'POST', body: JSON.stringify({ url }) });
+          previewBox.style.display = 'block';
+          previewBox.textContent = [info.platform, info.title || url, info.duration,
+            (info.heights || []).map(h => h + 'p').join(', ')].filter(Boolean).join(' · ');
+        } else {
+          const data = await apiFetch(route, '/api/download', { method: 'POST',
+            body: JSON.stringify({ url, quality: qualitySel.value, subtitles: subsChk.checked, playlist: false }) });
+          if (!data.task_id) throw new Error('Chưa nhận được mã lượt tải.');
+          watch(route, data.task_id);
+        }
+        pending.delete(url);
       }
-      urlInp.value = '';
-      if (previewBox) previewBox.style.display = 'none';
-      setMsg(`✓ Đã đưa ${urls.length} liên kết vào hàng đợi tải (${backend.mode === 'local' ? 'LinkPod Desktop' : 'Server VPS'}).`);
-      pollOnce();
+      setMsg(pending.size ? pending.size + ' liên kết chưa xử lý. ' + hint :
+        !download ? 'Đã nhận diện liên kết.' : 'Đã chuyển ' + urls.length + ' liên kết tới ' + badgeEl.textContent +
+        (names.has(browser.name) ? '. Nếu trình duyệt chặn tải, chọn từng tệp bên dưới.' : ''), !!pending.size);
     } catch (err) {
-      setMsg(`Lỗi gửi tải: ${err.message}`, true);
+      setMsg(err.message + (download ? ' Kiểm tra hàng đợi trước khi gửi lại các link còn trong ô.' : ''), true);
     } finally {
-      dlBtn.disabled = false;
+      if (download) urlInp.value = [...pending].join('\n');
+      lock(false);
     }
-  });
+  }
+
+  const refreshConnection = () => run('check');
+  mode.addEventListener('change', refreshConnection);
+  dlBtn.addEventListener('click', () => run('download'));
+  probeBtn.addEventListener('click', () => run('probe'));
 
   if (serverInp) serverInp.value = localStorage.getItem(LS_SERVER) || '';
   if (keyInp) keyInp.value = localStorage.getItem(LS_KEY) || '';
@@ -307,5 +314,6 @@
     if (initUrl) urlInp.value = initUrl;
   } catch (e) {}
 
-  refreshConnection();
+  badgeEl.textContent = 'Tự động khi tải';
+  setMsg('Dán link để tải. Link trang video cần Desktop hoặc VPS đã kết nối.');
 })();

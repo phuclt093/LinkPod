@@ -280,7 +280,7 @@
           <img src="icon.svg" alt="Biểu tượng LinkPod" width="38" height="38" />
           <div>
             <strong>LinkPod Web Studio</strong>
-            <span>Tải trực tiếp qua LinkPod App · Server VPS · Media gốc</span>
+            <span>Ưu tiên Desktop → Tệp gốc trên trình duyệt → VPS đã kết nối</span>
           </div>
         </div>
 
@@ -296,8 +296,14 @@
         <textarea id="webUrlInput" class="lp-web-input" placeholder="Dán 1 hoặc nhiều link video (YouTube, TikTok, Facebook, .mp4, .m3u8)…"></textarea>
 
         <div class="lp-web-bar">
+          <select id="webMode" class="lp-web-sel" aria-label="Phương thức tải">
+            <option value="auto">Tự động (đề xuất)</option>
+            <option value="local">LinkPod Desktop</option>
+            <option value="browser">Trình duyệt · Tệp gốc</option>
+            <option value="server">Server VPS</option>
+          </select>
           <select id="webQuality" class="lp-web-sel" aria-label="Chất lượng tải">
-            <option value="best_mp4">Tốt nhất (MP4 tự động)</option>
+            <option value="best_mp4">Tốt nhất / Tệp gốc</option>
             <option value="2160">4K Ultra HD (2160p)</option>
             <option value="1080">Full HD (1080p)</option>
             <option value="720">HD (720p)</option>
@@ -311,7 +317,8 @@
         </div>
 
         <div class="lp-preview-msg" id="webPreviewBox"></div>
-        <p class="lp-web-msg" id="webMsg">Đang kiểm tra kết nối với LinkPod trên máy hoặc Server VPS…</p>
+        <p class="lp-web-msg" role="status" id="webMsg">Đang kiểm tra kết nối với LinkPod trên máy hoặc Server VPS…</p>
+        <div class="lp-task-list" id="webDirect"></div>
         <div class="lp-task-list" id="webTaskList"></div>
 
         <details class="lp-vps-box">
@@ -324,7 +331,7 @@
         </details>
 
         <div class="preview-foot">
-          <span>Ưu tiên Local Bridge <code>127.0.0.1:17890</code> → VPS → Direct</span>
+          <span>Ưu tiên Trình duyệt tải tệp gốc. Chuyển đổi và phụ đề cần Desktop hoặc VPS.</span>
           <span class="preview-chip">v1.1.0</span>
         </div>
       </aside>

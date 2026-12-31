@@ -22,3 +22,15 @@ make deb    # Đóng gói file .deb vào dist/
 
 ## Giấy phép
 MIT License — thuộc hệ sinh thái **Pod Tools** (OffitPod, SnapPod, KeyPod, Pod Browser, ConvertPod, LinkPod).
+
+## Tải từ trang web
+
+Dán mỗi liên kết một dòng, chọn phương thức rồi bấm **Tải ngay**.
+
+- **Tự động** kiểm tra Desktop mỗi lần gửi. Nếu Desktop không phản hồi, trình duyệt mở các tệp gốc có đuôi media khi dùng chất lượng mặc định và không yêu cầu phụ đề. Các liên kết còn lại được gửi tới VPS đã cấu hình nếu có.
+- **Desktop**, **Trình duyệt** và **Server VPS** chỉ dùng phương thức đã chọn. Chọn Desktop nếu không muốn gửi liên kết tới VPS.
+- Một số nguồn mở trình phát thay vì tải xuống. Dùng liên kết tệp gốc bên dưới nếu trình duyệt chặn mở nhiều tệp.
+- Nếu mất kết nối sau khi gửi, kiểm tra hàng đợi trước khi thử lại. Web chỉ tự thử lại việc lấy tiến độ.
+- [VPS riêng](server/README.md) giới hạn tổng số lượt đang xử lý và chờ ở mức 3 lần số lượt chạy đồng thời. Khi đầy, API trả HTTP 429. Dùng VPS riêng cho người dùng tin cậy vì danh sách tác vụ trên server vẫn dùng chung.
+
+Chạy kiểm thử mô phỏng trình duyệt bằng `node tests/web-routing.test.js`.
